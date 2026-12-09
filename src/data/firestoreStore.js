@@ -1,7 +1,7 @@
 // Aşama 2 veri katmanı: Firestore. Arayüzü createStore ile aynı (subscribe/add/update/remove).
 // Yazmalar yerel önbelleğe hemen uygulanır; sunucu onayı beklenmez (çevrimdışında form takılmasın).
 // Sunucu sonradan reddederse (izin vb.) hataBildir ile kullanıcıya söylenir.
-const YOL = ['evler', 'ortak'];
+const HATA = { 'permission-denied': 'izin yok.', 'not-found': 'kayıt silinmiş.' };
 
 function temizle(veri) {
   const sonuc = {};
@@ -12,15 +12,17 @@ function temizle(veri) {
   return sonuc;
 }
 
-export function createFirestoreStore({ db, ad, hataBildir, fs }) {
-  const kolon = (col) => fs.collection(db, ...YOL, col);
+/** Kayıtlar evler/<ev kodu>/<bölüm>/<kayıtId> altında durur. */
+export function createFirestoreStore({ db, ev, ad, hataBildir, fs }) {
+  if (!ev) throw new Error('Ev kodu gerekli.');
+  const kolon = (col) => fs.collection(db, 'evler', ev, col);
   // Yeni kimlik için doc() tek argümanla çağrılmalı; açık undefined hata verir.
   const belge = (col, id) => (id === undefined ? fs.doc(kolon(col)) : fs.doc(kolon(col), id));
 
   function izle(is) {
     const bildir = (err) => {
       console.error(err);
-      hataBildir('Kaydedilemedi: ' + (err?.code === 'permission-denied' ? 'izin yok.' : 'bağlantı sorunu.'));
+      hataBildir('Kaydedilemedi: ' + (HATA[err?.code] ?? 'bağlantı sorunu.'));
     };
     try {
       Promise.resolve(is()).catch(bildir); // çağrı hemen yapılır, sonucu beklenmez

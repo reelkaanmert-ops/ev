@@ -1,4 +1,5 @@
-// Firebase bağlantısı. SDK yalnız ayar doluysa yüklenir (geliştirmede yerel store yeter).
+// Firebase bağlantısı. SDK yalnız kullanılacaksa yüklenir.
+// Giriş anonimdir: cihaz kendi kendine bağlanır, eve erişimi ev kodu sağlar.
 
 /** Web yapılandırmasında zorunlu alanlar dolu mu? */
 export function firebaseHazirMi(ayar) {
@@ -6,8 +7,14 @@ export function firebaseHazirMi(ayar) {
 }
 
 /**
- * @returns {Promise<{ auth, db, fs, girisYap(eposta, sifre), cikisYap(), oturumuIzle(cb) }>}
+ * Geliştirmede (npm run dev) denemeler gerçek ortak veriye karışmasın: yerel depolama kullanılır.
+ * Gerçek Firebase'i geliştirmede denemek için: npm run dev:firebase
  */
+export function firebaseKullanilsinMi(ayar, { dev, zorla } = {}) {
+  return firebaseHazirMi(ayar) && (!dev || zorla === '1');
+}
+
+/** @returns {Promise<{ db, fs, anonimBaglan(): Promise<unknown> }>} */
 export async function firebaseBaslat(ayar) {
   const [{ initializeApp }, authMod, fs] = await Promise.all([
     import('firebase/app'),
@@ -16,7 +23,7 @@ export async function firebaseBaslat(ayar) {
   ]);
   const app = initializeApp(ayar);
   const auth = authMod.initializeAuth(app, {
-    // iOS ana ekran uygulamasında oturum kalıcı olsun.
+    // iOS ana ekran uygulamasında oturum kalıcı olsun (çevrimdışı açılışta da).
     persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence],
   });
   // IndexedDB yoksa SDK kendisi bellek önbelleğine düşer.
@@ -25,11 +32,13 @@ export async function firebaseBaslat(ayar) {
     ignoreUndefinedProperties: true,
   });
   return {
-    auth,
     db,
     fs,
-    girisYap: (eposta, sifre) => authMod.signInWithEmailAndPassword(auth, eposta, sifre),
-    cikisYap: () => authMod.signOut(auth),
-    oturumuIzle: (cb) => authMod.onAuthStateChanged(auth, cb),
+    /** Kayıtlı oturum varsa onu kullanır (internetsiz de), yoksa anonim oturum açar. */
+    async anonimBaglan() {
+      await auth.authStateReady();
+      if (!auth.currentUser) await authMod.signInAnonymously(auth);
+      return auth.currentUser;
+    },
   };
 }

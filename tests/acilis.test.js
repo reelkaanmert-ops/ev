@@ -1,5 +1,5 @@
 import { test, expect, vi } from 'vitest';
-import { firebaseHazirMi } from '../src/data/firebase.js';
+import { firebaseHazirMi, firebaseKullanilsinMi } from '../src/data/firebase.js';
 import { degisebilirStore } from '../src/data/degisebilir.js';
 
 test('firebaseHazirMi yalnız gerekli alanlar doluysa true', () => {
@@ -51,4 +51,12 @@ test('abonelik bırakılınca iç abonelik de kapanır ve yeniden bağlanmaz', (
   const ic2 = sahteStore({});
   s.bagla(ic2);
   expect(ic2.subscribe).not.toHaveBeenCalled();
+});
+
+test('geliştirmede gerçek veriye yalnız istenirse bağlanılır', () => {
+  const ayar = { apiKey: 'x', projectId: 'y', appId: 'z' };
+  expect(firebaseKullanilsinMi(ayar, { dev: false })).toBe(true);
+  expect(firebaseKullanilsinMi(ayar, { dev: true })).toBe(false);
+  expect(firebaseKullanilsinMi(ayar, { dev: true, zorla: '1' })).toBe(true);
+  expect(firebaseKullanilsinMi(null, { dev: false })).toBe(false);
 });

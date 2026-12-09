@@ -1,6 +1,5 @@
-// Firebase web yapılandırması ve kullanıcılar. Bunlar gizli bilgi değildir:
-// veriyi koruyan, Firebase konsolundaki güvenlik kurallarıdır (firestore.rules).
-// Boş bırakılırsa uygulama yerel depolamayla çalışır (geliştirme).
+// Firebase web yapılandırması. Gizli bilgi değildir: veriyi koruyan, güvenlik kuralları
+// (firestore.rules) ve yalnız ikinizin bildiği ev kodudur. Ev kodu depoya YAZILMAZ.
 
 /** Firebase konsolu → Proje ayarları → Web uygulaması → firebaseConfig */
 export const firebaseConfig = {
@@ -11,6 +10,3 @@ export const firebaseConfig = {
   messagingSenderId: '870543121719',
   appId: '1:870543121719:web:728aab9e5d5764b8e08eb2',
 };
-
-/** Authentication → Users listesindeki User UID → görünen ad */
-export const kullanicilar = {};

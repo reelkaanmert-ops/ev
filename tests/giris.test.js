@@ -1,42 +1,55 @@
 import { test, expect, vi, beforeEach } from 'vitest';
-import { girisHataMetni, girisKur, bildir } from '../src/ui/giris.js';
+import { baglantiHataMetni, kodEkraniKur, bildir } from '../src/ui/giris.js';
+import { kodUret } from '../src/lib/evKodu.js';
 
 beforeEach(() => {
   document.body.innerHTML = '<div id="giris" hidden></div><div id="bildirim" hidden></div>';
 });
 
-test('Firebase hata kodları Türkçe mesaja çevrilir', () => {
-  expect(girisHataMetni('auth/invalid-credential')).toBe('E-posta ya da şifre yanlış.');
-  expect(girisHataMetni('auth/network-request-failed')).toBe('İnternet bağlantısı yok.');
-  expect(girisHataMetni('auth/too-many-requests')).toBe('Çok fazla deneme. Biraz bekleyin.');
-  expect(girisHataMetni('auth/baska-bir-sey')).toBe('Giriş yapılamadı.');
+function doldur(el, kod, ad) {
+  el.querySelector('#ev-kodu').value = kod;
+  el.querySelector('#ev-ad').value = ad;
+  el.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+  return new Promise((r) => setTimeout(r, 0));
+}
+
+test('bağlantı hataları Türkçe mesaja çevrilir', () => {
+  expect(baglantiHataMetni('auth/network-request-failed')).toBe('İnternet bağlantısı yok. Bağlanınca tekrar dene.');
+  expect(baglantiHataMetni('auth/admin-restricted-operation')).toBe("Firebase'de anonim giriş henüz açılmamış.");
+  expect(baglantiHataMetni('auth/operation-not-allowed')).toBe("Firebase'de anonim giriş henüz açılmamış.");
+  expect(baglantiHataMetni('baska')).toBe('Bağlanılamadı. Tekrar dene.');
 });
 
-test('giriş reddedilince mesaj görünür, düğme yeniden etkin olur', async () => {
+test('hatalı kod bağlanmayı denemez', async () => {
   const el = document.getElementById('giris');
-  const girisYap = vi.fn(() => Promise.reject(Object.assign(new Error('x'), { code: 'auth/invalid-credential' })));
-  const g = girisKur(el, { girisYap });
-  g.goster();
+  const baglan = vi.fn();
+  kodEkraniKur(el, { baglan }).goster();
+  await doldur(el, 'abcd-efgh-jkmn-pqrs', 'Kaan');
+  expect(baglan).not.toHaveBeenCalled();
+  expect(el.querySelector('.form-hata').textContent).toBe('Kod hatalı. Harfleri kontrol et.');
+});
+
+test('ad boşsa sorulur', async () => {
+  const el = document.getElementById('giris');
+  const baglan = vi.fn();
+  kodEkraniKur(el, { baglan }).goster();
+  await doldur(el, kodUret(), '  ');
+  expect(baglan).not.toHaveBeenCalled();
+  expect(el.querySelector('.form-hata').textContent).toBe('Adını yaz.');
+});
+
+test('doğru kod ve adla bağlanır; hata olursa mesaj ve düğme geri gelir', async () => {
+  const el = document.getElementById('giris');
+  const kod = kodUret();
+  const baglan = vi.fn(() => Promise.reject(Object.assign(new Error('x'), { code: 'auth/network-request-failed' })));
+  const ekran = kodEkraniKur(el, { baglan });
+  ekran.goster();
   expect(el.hidden).toBe(false);
-  el.querySelector('input[type=email]').value = 'a@b.c';
-  el.querySelector('input[type=password]').value = '123456';
-  el.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
-  await new Promise((r) => setTimeout(r, 0));
-  expect(girisYap).toHaveBeenCalledWith('a@b.c', '123456');
-  expect(el.querySelector('.form-hata').textContent).toBe('E-posta ya da şifre yanlış.');
+  await doldur(el, kod.toUpperCase(), ' Kaan ');
+  expect(baglan).toHaveBeenCalledWith(kod.replaceAll('-', ''), 'Kaan');
+  expect(el.querySelector('.form-hata').textContent).toBe('İnternet bağlantısı yok. Bağlanınca tekrar dene.');
   expect(el.querySelector('button[type=submit]').disabled).toBe(false);
-});
-
-test('başarılı girişte şifre alanı temizlenir', async () => {
-  const el = document.getElementById('giris');
-  const g = girisKur(el, { girisYap: () => Promise.resolve() });
-  g.goster();
-  el.querySelector('input[type=email]').value = 'a@b.c';
-  el.querySelector('input[type=password]').value = '123456';
-  el.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
-  await new Promise((r) => setTimeout(r, 0));
-  expect(el.querySelector('input[type=password]').value).toBe('');
-  g.gizle();
+  ekran.gizle();
   expect(el.hidden).toBe(true);
 });
 

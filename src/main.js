@@ -9,10 +9,11 @@ import { panelKur } from './ui/panel.js';
 import { guncellemeKur } from './ui/guncelleme.js';
 import { geceYarisinaMs } from './lib/bicim.js';
 import { degisebilirStore } from './data/degisebilir.js';
-import { firebaseHazirMi, firebaseBaslat } from './data/firebase.js';
+import { firebaseKullanilsinMi, firebaseBaslat } from './data/firebase.js';
 import { createFirestoreStore } from './data/firestoreStore.js';
-import { firebaseConfig, kullanicilar } from './data/firebaseAyar.js';
-import { girisKur, bildir } from './ui/giris.js';
+import { firebaseConfig } from './data/firebaseAyar.js';
+import { kodEkraniKur, baglantiHataMetni, bildir } from './ui/giris.js';
+import { kodCoz } from './lib/evKodu.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -60,7 +61,7 @@ async function basla() {
 
   let odadaki = null;
   async function odayaGit(id) {
-    if (odadaki || sahne.mesgulMu()) return;
+    if (odadaki || sahne.mesgulMu() || document.body.classList.contains('girissiz')) return;
     const m = modulBul(id);
     const n = noktalar[m.nesne];
     odadaki = m;
@@ -94,36 +95,62 @@ async function basla() {
   etiketler.goster(true);
   await giris;
 
-  // Ayar boşsa yerel depolama (geliştirme), doluysa Firebase + giriş ekranı.
+  // Geliştirmede yerel depolama + örnek veri; yayında Firebase + ev kodu.
   async function baglan() {
-    if (!firebaseHazirMi(firebaseConfig)) {
+    if (!firebaseKullanilsinMi(firebaseConfig, { dev: import.meta.env.DEV, zorla: import.meta.env.VITE_FIREBASE })) {
       const yerel = createStore();
       if (import.meta.env.DEV) (await import('./data/ornek.js')).ornekYukle(yerel);
       store.bagla(yerel);
       return;
     }
-    const fb = await firebaseBaslat(firebaseConfig);
-    const girisEkrani = girisKur($('giris'), { girisYap: fb.girisYap });
+    document.body.classList.add('girissiz'); // bağlanana kadar odalara girilmesin
+    let fb;
+    try {
+      fb = await firebaseBaslat(firebaseConfig);
+    } catch (err) {
+      console.error(err);
+      document.body.classList.remove('girissiz');
+      bildir('Bağlantı kurulamadı. Uygulamayı kapatıp yeniden aç.');
+      return;
+    }
     const hesap = $('hesap');
     let ad = '';
+    const evYap = (kod, kisi) => {
+      ad = kisi;
+      store.bagla(createFirestoreStore({ db: fb.db, ev: kod, ad, hataBildir: bildir, fs: fb.fs }));
+      hesap.textContent = ad.slice(0, 1).toLocaleUpperCase('tr-TR');
+      hesap.hidden = false;
+      ekran.gizle();
+    };
+    const ekran = kodEkraniKur($('giris'), {
+      async baglan(kod, kisi) {
+        await fb.anonimBaglan();
+        localStorage.setItem('ev.kod', kod);
+        localStorage.setItem('ev.ad', kisi);
+        evYap(kod, kisi);
+      },
+    });
     hesap.addEventListener('click', async () => {
-      if (!confirm(`${ad} olarak giriş yapıldı.\nÇıkış yapılsın mı?`)) return;
+      if (!confirm(`${ad} olarak bu evdesin.\nBu telefon evden çıkarılsın mı? Ev kodunu yeniden yazman gerekir.`)) return;
       await eveDon();
-      await fb.cikisYap();
+      store.bagla(null); // önceki verinin ekranda kalmaması için
+      localStorage.removeItem('ev.kod');
+      localStorage.removeItem('ev.ad');
+      hesap.hidden = true;
+      ekran.goster();
     });
-    fb.oturumuIzle((kullanici) => {
-      if (kullanici) {
-        ad = kullanicilar[kullanici.uid] ?? kullanici.email ?? 'Biri';
-        store.bagla(createFirestoreStore({ db: fb.db, ad, hataBildir: bildir, fs: fb.fs }));
-        hesap.textContent = ad.slice(0, 1).toLocaleUpperCase('tr-TR');
-        hesap.hidden = false;
-        girisEkrani.gizle();
-      } else {
-        store.bagla(null); // önceki kişinin verisi ekranda kalmasın
-        hesap.hidden = true;
-        girisEkrani.goster();
-      }
-    });
+
+    const kayitliKod = kodCoz(localStorage.getItem('ev.kod'));
+    const kayitliAd = localStorage.getItem('ev.ad');
+    if (!kayitliKod || !kayitliAd) return ekran.goster();
+    try {
+      await fb.anonimBaglan();
+      evYap(kayitliKod, kayitliAd);
+    } catch (err) {
+      console.error(err);
+      ekran.goster();
+      bildir(baglantiHataMetni(err?.code));
+    }
   }
 }
 
