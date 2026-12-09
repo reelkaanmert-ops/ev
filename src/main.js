@@ -1,8 +1,73 @@
+import * as THREE from 'three';
 import './style.css';
+import { createStore } from './data/store.js';
+import { moduller, modulBul } from './modules/index.js';
+import { sahneKur, oranCarpani } from './scene/sahne.js';
+import { evKur } from './scene/ev.js';
+import { etiketKur } from './scene/etiketler.js';
 
-function basla() {
-  const tarih = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
-  document.getElementById('tarih').textContent = tarih;
+const $ = (id) => document.getElementById(id);
+
+async function basla() {
+  $('tarih').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const store = createStore();
+  if (import.meta.env.DEV) (await import('./data/ornek.js')).ornekYukle(store);
+
+  const sahne = sahneKur($('sahne'));
+  const { nesneler, noktalar, kapi } = evKur(sahne.scene);
+  const etiketler = etiketKur({
+    kamera: sahne.kamera, noktalar, moduller, tiklaninca: odayaGit,
+    kapsayici: $('etiketler'), svg: $('cizgiler'),
+  });
+  sahne.herKare((simdi) => {
+    kapi.rotation.y = 0.9 + Math.sin(simdi / 1600) * 0.06;
+    etiketler.guncelle();
+  });
+
+  const ozetler = {};
+  for (const m of moduller) {
+    store.subscribe(m.id, (items) => {
+      ozetler[m.id] = m.ozet(items);
+      etiketler.metinleriYenile(ozetler);
+    });
+  }
+
+  const nesneModul = new Map(moduller.map((m) => [nesneler[m.nesne], m.id]));
+  sahne.nesneTiklaninca([...nesneModul.keys()], (mesh) => odayaGit(nesneModul.get(mesh)));
+
+  let odadaki = null;
+  async function odayaGit(id) {
+    if (odadaki || sahne.mesgulMu()) return;
+    const m = modulBul(id);
+    const n = noktalar[m.nesne];
+    odadaki = m;
+    etiketler.goster(false);
+    document.body.classList.add('odada');
+    const hedef = new THREE.Vector3(...n.hedef);
+    // Dikey ekranda odayı biraz daha uzaktan göster.
+    const konum = new THREE.Vector3(...n.kamera).sub(hedef).multiplyScalar(Math.min(1.5, oranCarpani())).add(hedef);
+    await sahne.ucus(konum, hedef, 1500);
+    paneliAc(m);
+  }
+
+  async function eveDon() {
+    if (!odadaki || sahne.mesgulMu()) return;
+    paneliKapat();
+    document.body.classList.remove('odada');
+    await sahne.genel(1500);
+    odadaki = null;
+    etiketler.goster(true);
+  }
+  $('geri').addEventListener('click', eveDon);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') eveDon(); });
+
+  // Görev 5'te gerçek panelle değişecek.
+  function paneliAc(m) { console.log('panel aç', m.id); }
+  function paneliKapat() {}
+
+  await sahne.genel(2400);
+  etiketler.goster(true);
 }
 
 basla();

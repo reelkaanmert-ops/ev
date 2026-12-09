@@ -41,6 +41,8 @@ html, body {
   pointer-events: none; padding: 0 16px;
 }
 body.odada #ipucu { visibility: hidden; }
+#baslik h1, #baslik small { transition: opacity .4s; }
+body.odada #baslik h1, body.odada #baslik small { opacity: 0; }
 
 @keyframes belir { to { opacity: .85; } }
 
@@ -51,7 +53,7 @@ body.odada #ipucu { visibility: hidden; }
   position: fixed; left: 0; top: 0; padding: 8px 14px 8px 10px; border-radius: 999px;
   background: var(--cam-acik); border: 1px solid rgba(255, 255, 255, .18);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  font: 600 14px/1 inherit; font-family: inherit; color: inherit; white-space: nowrap; cursor: pointer;
+  font: 600 14px/1 'Bricolage Grotesque', sans-serif; font-family: inherit; color: inherit; white-space: nowrap; cursor: pointer;
   display: flex; gap: 8px; align-items: center; opacity: 0; pointer-events: none;
   transition: opacity .45s, background .2s, border-color .2s; will-change: transform;
 }
@@ -75,7 +77,7 @@ body.odada #ipucu { visibility: hidden; }
 #geri {
   position: fixed; top: calc(18px + var(--ust)); right: 18px; padding: 10px 16px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .2); background: var(--cam-acik); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  color: var(--krem); font: 600 14px inherit; font-family: inherit; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s;
+  color: var(--krem); font: 600 14px 'Bricolage Grotesque', sans-serif; font-family: inherit; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s;
 }
 body.odada #geri { opacity: 1; pointer-events: auto; }
 
@@ -100,11 +102,11 @@ body.odada #geri { opacity: 1; pointer-events: auto; }
 .arac { display: flex; gap: 8px; margin: 10px 0 4px; }
 .arama {
   flex: 1; min-width: 0; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--cizgi);
-  background: rgba(255, 255, 255, .06); color: var(--krem); font: 16px inherit; font-family: inherit;
+  background: rgba(255, 255, 255, .06); color: var(--krem); font: 16px 'Bricolage Grotesque', sans-serif; font-family: inherit;
 }
 .dugme {
   padding: 10px 16px; border-radius: 14px; border: none; background: var(--amber); color: var(--amber-koyu);
-  font: 700 15px inherit; font-family: inherit; cursor: pointer; white-space: nowrap;
+  font: 700 15px 'Bricolage Grotesque', sans-serif; font-family: inherit; cursor: pointer; white-space: nowrap;
 }
 .dugme.ikincil { background: rgba(255, 255, 255, .1); color: var(--krem); }
 .dugme.tehlike { background: rgba(255, 110, 90, .18); color: #ff9c8a; }
@@ -129,7 +131,7 @@ body.odada #geri { opacity: 1; pointer-events: auto; }
 .alan label { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--solgun); margin-bottom: 6px; }
 .alan input, .alan select, .alan textarea {
   width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--cizgi);
-  background: rgba(255, 255, 255, .06); color: var(--krem); font: 16px inherit; font-family: inherit;
+  background: rgba(255, 255, 255, .06); color: var(--krem); font: 16px 'Bricolage Grotesque', sans-serif; font-family: inherit;
   -webkit-appearance: none; appearance: none;
 }
 .alan select option { color: #111; }
@@ -148,4 +150,4 @@ body.odada #geri { opacity: 1; pointer-events: auto; }
   font-weight: 700; font-size: 14px; display: flex; gap: 12px; align-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
 }
 #guncelleme[hidden] { display: none; }
-#guncelleme button { border: none; background: var(--amber-koyu); color: var(--amber); border-radius: 999px; padding: 6px 12px; font: 700 13px inherit; font-family: inherit; }
+#guncelleme button { border: none; background: var(--amber-koyu); color: var(--amber); border-radius: 999px; padding: 6px 12px; font: 700 13px 'Bricolage Grotesque', sans-serif; font-family: inherit; }
