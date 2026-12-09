@@ -54,7 +54,6 @@ export function listeCiz(modul, items, eylemler) {
       kutu.textContent = isaretli ? '✓' : '';
       kutu.setAttribute('role', 'checkbox');
       kutu.setAttribute('aria-checked', String(isaretli));
-      kutu.addEventListener('click', (e) => { e.stopPropagation(); eylemler.alindiDegistir?.(item); });
       li.append(kutu);
     }
     const b = document.createElement('span');
@@ -64,7 +63,19 @@ export function listeCiz(modul, items, eylemler) {
     d.className = `d${s.uyari ? ' uyari' : ''}`;
     d.textContent = s.deger;
     li.append(b, d);
-    li.addEventListener('click', () => eylemler.duzenle(item));
+    if (modul.isaretlenir) {
+      // Markette kolay olsun: satırın tamamı işaretler, düzenleme ayrı düğmede.
+      const duz = document.createElement('button');
+      duz.type = 'button';
+      duz.className = 'duzenle';
+      duz.setAttribute('aria-label', 'Düzenle');
+      duz.textContent = '⋯';
+      duz.addEventListener('click', (e) => { e.stopPropagation(); eylemler.duzenle(item); });
+      li.append(duz);
+      li.addEventListener('click', () => eylemler.alindiDegistir?.(item));
+    } else {
+      li.addEventListener('click', () => eylemler.duzenle(item));
+    }
     ul.append(li);
   });
   kap.append(ul);

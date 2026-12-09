@@ -1,6 +1,7 @@
 // Renderer, ışıklar, kamera kontrolü ve uçuşlar.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { donguKur } from './dongu.js';
 
 const GENEL = { konum: new THREE.Vector3(15, 13.5, 17.5), hedef: new THREE.Vector3(0, 0.4, 0) };
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -88,8 +89,6 @@ export function sahneKur(kapsayici) {
   }
 
   function kare(simdi) {
-    if (document.hidden) return; // görünmezken çizme; visibilitychange yeniden başlatır
-    requestAnimationFrame(kare);
     if (ucusDurumu) {
       const k = Math.min(1, (simdi - ucusDurumu.bas) / ucusDurumu.sure);
       const e = ease(k);
@@ -102,8 +101,10 @@ export function sahneKur(kapsayici) {
     kareler.forEach((cb) => cb(simdi));
     renderer.render(scene, kamera);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(kare); });
-  requestAnimationFrame(kare);
+  // Tek döngü: arka plandan dönünce ikinci döngü açılmasın (Safari bekleyen kareyi düşürmez).
+  const dongu = donguKur(kare);
+  document.addEventListener('visibilitychange', () => (document.hidden ? dongu.durdur() : dongu.baslat()));
+  dongu.baslat();
 
   function boyutla() {
     kamera.aspect = innerWidth / innerHeight;

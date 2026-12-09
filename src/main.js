@@ -7,12 +7,13 @@ import { evKur } from './scene/ev.js';
 import { etiketKur } from './scene/etiketler.js';
 import { panelKur } from './ui/panel.js';
 import { guncellemeKur } from './ui/guncelleme.js';
+import { geceYarisinaMs } from './lib/bicim.js';
 
 const $ = (id) => document.getElementById(id);
 
 async function basla() {
-  $('tarih').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
 
+  let panel = null;
   const store = createStore();
   if (import.meta.env.DEV) (await import('./data/ornek.js')).ornekYukle(store);
 
@@ -28,12 +29,27 @@ async function basla() {
   });
 
   const ozetler = {};
+  const sonListeler = {};
   for (const m of moduller) {
     store.subscribe(m.id, (items) => {
+      sonListeler[m.id] = items;
       ozetler[m.id] = m.ozet(items);
       etiketler.metinleriYenile(ozetler);
     });
   }
+
+  // Uygulama telefonda günlerce açık kalabilir: gün değişince ve ekrana dönünce
+  // tarihi, etiketleri ve açık paneli bugüne göre yeniden hesapla.
+  function tazele() {
+    $('tarih').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+    for (const m of moduller) ozetler[m.id] = m.ozet(sonListeler[m.id] ?? []);
+    etiketler.metinleriYenile(ozetler);
+    panel?.yenile();
+  }
+  (function geceYarisiKur() {
+    setTimeout(() => { tazele(); geceYarisiKur(); }, geceYarisinaMs() + 1000);
+  })();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tazele(); });
 
   const nesneModul = new Map(moduller.map((m) => [nesneler[m.nesne], m.id]));
   sahne.nesneTiklaninca([...nesneModul.keys()], (mesh) => odayaGit(nesneModul.get(mesh)));
@@ -64,10 +80,11 @@ async function basla() {
   $('geri').addEventListener('click', eveDon);
   addEventListener('keydown', (e) => { if (e.key === 'Escape') eveDon(); });
 
-  const panel = panelKur($('panel'), { store, eveDon });
+  panel = panelKur($('panel'), { store, eveDon });
   function paneliAc(m) { panel.ac(m); }
   function paneliKapat() { panel.kapat(); }
 
+  tazele();
   await sahne.genel(2400);
   etiketler.goster(true);
 }

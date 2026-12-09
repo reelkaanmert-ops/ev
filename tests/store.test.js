@@ -51,3 +51,9 @@ test('bozuk JSON çökertmez', () => {
   const s = createStore(b);
   expect(s.list('ecza')).toEqual([]);
 });
+
+test('yanlış şekilli JSON (null/sayı öğeler) ayıklanır', () => {
+  const b = sahteBackend();
+  b.setItem('ev.v1.ecza', JSON.stringify([null, 1, 'x', { ad: 'Parol', id: 'a' }]));
+  expect(createStore(b).list('ecza')).toEqual([{ ad: 'Parol', id: 'a' }]);
+});

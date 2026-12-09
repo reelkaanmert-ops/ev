@@ -23,6 +23,7 @@ export function panelKur(el, { store, eveDon }) {
   let birak = null;
   let arama = '';
   let formAcik = false;
+  let sonItems = []; // subscribe'tan gelen son liste; UI store.list okumaz (Aşama 2: Firebase)
 
   function durumYap(d) { el.dataset.durum = d; }
 
@@ -38,18 +39,33 @@ export function panelKur(el, { store, eveDon }) {
   const listeKap = document.createElement('div');
 
   function listeGoster(items) {
+    sonItems = items;
     if (formAcik) return;
     listeKap.replaceChildren(listeCiz(modul, items, {
       arama,
       ekle: () => formGoster(),
       duzenle: (item) => formGoster(item),
-      alindiDegistir: (item) => store.update(modul.id, item.id, { [modul.isaretlenir]: !item[modul.isaretlenir] }),
+      alindiDegistir: (item) => guvenli(() => store.update(modul.id, item.id, { [modul.isaretlenir]: !item[modul.isaretlenir] })),
     }));
     arac.hidden = !items.length;
     if (govde.firstChild !== arac) govde.replaceChildren(arac, listeKap);
   }
 
-  function ciz() { listeGoster(store.list(modul.id)); }
+  function ciz() { listeGoster(sonItems); }
+
+  // Yazma işlemleri: şimdi eşzamanlı, Aşama 2'de Promise döner. Hata olursa mesaj göster.
+  async function guvenli(is, hataEl) {
+    try {
+      await is();
+      return true;
+    } catch (err) {
+      console.error(err);
+      const mesaj = 'Kaydedilemedi. Tekrar deneyin.';
+      if (hataEl) hataEl.textContent = mesaj;
+      else alert(mesaj);
+      return false;
+    }
+  }
 
   function formGoster(kayit) {
     formAcik = true;
@@ -62,22 +78,24 @@ export function panelKur(el, { store, eveDon }) {
     dugmeler.append(vazgec, kaydet);
     if (kayit) {
       const sil = Object.assign(document.createElement('button'), { type: 'button', className: 'dugme tehlike', textContent: 'Sil' });
-      sil.addEventListener('click', () => {
+      sil.addEventListener('click', async () => {
         if (!confirm('Bu kayıt silinsin mi?')) return;
-        store.remove(modul.id, kayit.id);
-        formKapat();
+        if (await guvenli(() => store.remove(modul.id, kayit.id), formHata)) formKapat();
       });
       dugmeler.prepend(sil);
     }
-    form.append(dugmeler);
+    const formHata = Object.assign(document.createElement('div'), { className: 'form-hata' });
+    form.append(formHata, dugmeler);
     vazgec.addEventListener('click', formKapat);
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const { veri, hatalar } = formOku(modul, form);
       if (Object.keys(hatalar).length) { hatalariGoster(form, hatalar); return; }
-      if (kayit) store.update(modul.id, kayit.id, veri);
-      else store.add(modul.id, veri);
-      formKapat();
+      formHata.textContent = '';
+      kaydet.disabled = true;
+      const tamam = await guvenli(() => (kayit ? store.update(modul.id, kayit.id, veri) : store.add(modul.id, veri)), formHata);
+      kaydet.disabled = false;
+      if (tamam) formKapat();
     });
     alt.textContent = kayit ? 'Kaydı düzenle' : 'Yeni kayıt';
     govde.replaceChildren(form);
@@ -95,7 +113,8 @@ export function panelKur(el, { store, eveDon }) {
   let basY = null;
   const surukle = [tutamak, el.querySelector('.ust')];
   surukle.forEach((s) => {
-    s.addEventListener('pointerdown', (e) => { basY = e.clientY; s.setPointerCapture(e.pointerId); });
+    s.addEventListener('pointerdown', (e) => { basY = e.clientY; s.setPointerCapture?.(e.pointerId); });
+    s.addEventListener('pointercancel', () => { basY = null; });
     s.addEventListener('pointerup', (e) => {
       if (basY === null) return;
       const dy = e.clientY - basY;
@@ -113,6 +132,7 @@ export function panelKur(el, { store, eveDon }) {
       ara.value = '';
       govde.replaceChildren();
       formAcik = false;
+      sonItems = [];
       h2.innerHTML = '';
       h2.append(Object.assign(document.createElement('span'), { textContent: m.ik }), m.ad);
       alt.textContent = m.yer;
@@ -125,6 +145,8 @@ export function panelKur(el, { store, eveDon }) {
       formAcik = false;
       durumYap('kapali');
     },
+    /** Gün değişince satırlardaki uyarıları yeniden hesaplamak için. */
+    yenile() { if (modul) ciz(); },
     get durum() { return el.dataset.durum ?? 'kapali'; },
   };
 }

@@ -21,3 +21,9 @@ test('gunFarki', () => {
   expect(gunFarki('2026-12-11', new Date('2026-12-08'))).toBe(3);
   expect(gunFarki('2026-12-01', new Date('2026-12-08'))).toBe(-7);
 });
+
+import { geceYarisinaMs } from '../src/lib/bicim.js';
+test('geceYarisinaMs yerel gece yarısına kalan süre', () => {
+  expect(geceYarisinaMs(new Date(2026, 11, 8, 23, 59, 0))).toBe(60000);
+  expect(geceYarisinaMs(new Date(2026, 11, 8, 0, 0, 0))).toBe(86400000);
+});

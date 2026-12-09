@@ -44,3 +44,9 @@ export function gunFarki(iso, bugun = new Date()) {
   const bas = gunBasi(Number.isNaN(b.getTime()) ? new Date() : b);
   return Math.round((hedef - bas) / 86400000);
 }
+
+/** Yerel gece yarısına kalan milisaniye (gün değişince etiketleri tazelemek için). */
+export function geceYarisinaMs(simdi = new Date()) {
+  const yarin = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate() + 1);
+  return yarin - simdi;
+}

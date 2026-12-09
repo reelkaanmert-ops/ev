@@ -12,7 +12,7 @@ export function createStore(backend = globalThis.localStorage) {
     try {
       const ham = backend.getItem(ONEK + col);
       const veri = ham ? JSON.parse(ham) : [];
-      return Array.isArray(veri) ? veri : [];
+      return Array.isArray(veri) ? veri.filter((x) => x && typeof x === 'object' && !Array.isArray(x)) : [];
     } catch {
       return [];
     }
