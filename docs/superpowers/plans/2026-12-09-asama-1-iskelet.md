@@ -60,7 +60,7 @@
   - npm betikleri: `dev`, `build`, `preview`, `test` (`vitest run`).
   - `index.html` içinde şu öğeler bulunur: `#sahne`, `#etiketler`, `#cizgiler` (svg), `#panel`, `#geri`, `#guncelleme`.
 
-- [ ] **Step 1:** `C:\Users\kaan.sahin\Desktop\Claude\EvUygulamasi` içinde `git init -b main` çalıştır. `.gitignore` dosyasına `node_modules/`, `dist/` ve `.superpowers/` yaz.
+- [ ] **Step 1:** Proje klasöründe `git init -b main` çalıştır. `.gitignore` dosyasına `node_modules/`, `dist/` ve `.superpowers/` yaz.
 - [ ] **Step 2:** `npm init -y` çalıştır. Ardından `npm i three@0.170` ve `npm i -D vite@6 vitest jsdom vite-plugin-pwa` kur. `"type": "module"` ayarını ve dört betiği ekle.
 - [ ] **Step 3:** `vite.config.js` dosyasında `base: '/ev/'` ve `test: { environment: 'jsdom' }` ayarlarını yap.
 - [ ] **Step 4:** Smoke testini yaz: `tests/smoke.test.js` dosyası `index.html` dosyasını okur ve altı kimliğin hepsinin içinde bulunduğunu doğrular.

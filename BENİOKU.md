@@ -3,7 +3,8 @@
 Evin ecza dolabı, yiyecek stoğu, faturaları, gelir-gideri ve alınacaklar listesi için ortak bir uygulama.
 iPhone'da Safari ile açılıp **Paylaş → Ana Ekrana Ekle** ile uygulama gibi kullanılır.
 
-- Yayın adresi: `https://<kullanıcı>.github.io/ev/` *(depo açılınca güncellenecek)*
+- Yayın adresi: https://reelkaanmert-ops.github.io/ev/
+- Depo: https://github.com/reelkaanmert-ops/ev
 
 ## Yeni bir bilgisayarda çalışmaya başlamak
 
@@ -12,7 +13,7 @@ iPhone'da Safari ile açılıp **Paylaş → Ana Ekrana Ekle** ile uygulama gibi
    - **Node.js 24**: https://nodejs.org
 2. Projeyi indir ve gerekenleri kur:
    ```
-   git clone https://github.com/<kullanıcı>/ev.git
+   git clone https://github.com/reelkaanmert-ops/ev.git
    cd ev
    npm ci
    ```
