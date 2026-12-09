@@ -6,6 +6,7 @@ import { sahneKur, oranCarpani } from './scene/sahne.js';
 import { evKur } from './scene/ev.js';
 import { etiketKur } from './scene/etiketler.js';
 import { panelKur } from './ui/panel.js';
+import { guncellemeKur } from './ui/guncelleme.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -71,4 +72,5 @@ async function basla() {
   etiketler.goster(true);
 }
 
+if (!import.meta.env.DEV) guncellemeKur($('guncelleme'));
 basla();
