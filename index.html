@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <title>Evimiz</title>
+  <meta name="theme-color" content="#141c33">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="sahne"></div>
+  <svg id="cizgiler" aria-hidden="true"></svg>
+  <div id="etiketler"></div>
+
+  <header id="baslik">
+    <small id="tarih"></small>
+    <h1>Evimiz</h1>
+  </header>
+  <div id="ipucu">sürükle: döndür · iki parmak: yakınlaş · isme dokun: odaya git</div>
+
+  <button id="geri" type="button">← Eve dön</button>
+  <section id="panel" aria-live="polite"></section>
+  <div id="guncelleme" hidden></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
