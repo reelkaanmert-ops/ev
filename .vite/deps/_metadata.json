@@ -1,25 +1,49 @@
 {
-  "hash": "f6f9a323",
+  "hash": "df56d06b",
   "configHash": "a6a6925e",
-  "lockfileHash": "5a7567b0",
-  "browserHash": "eabea7c9",
+  "lockfileHash": "780b75b8",
+  "browserHash": "f43ede97",
   "optimized": {
     "three": {
       "src": "../../node_modules/three/build/three.module.js",
       "file": "three.js",
-      "fileHash": "ecdd60fb",
+      "fileHash": "a92753eb",
       "needsInterop": false
     },
     "three/addons/controls/OrbitControls.js": {
       "src": "../../node_modules/three/examples/jsm/controls/OrbitControls.js",
       "file": "three_addons_controls_OrbitControls__js.js",
-      "fileHash": "415620b7",
+      "fileHash": "ee246075",
+      "needsInterop": false
+    },
+    "firebase/app": {
+      "src": "../../node_modules/firebase/app/dist/esm/index.esm.js",
+      "file": "firebase_app.js",
+      "fileHash": "f4686fbf",
+      "needsInterop": false
+    },
+    "firebase/auth": {
+      "src": "../../node_modules/firebase/auth/dist/esm/index.esm.js",
+      "file": "firebase_auth.js",
+      "fileHash": "a195c1ce",
+      "needsInterop": false
+    },
+    "firebase/firestore": {
+      "src": "../../node_modules/firebase/firestore/dist/esm/index.esm.js",
+      "file": "firebase_firestore.js",
+      "fileHash": "4219b1d3",
       "needsInterop": false
     }
   },
   "chunks": {
+    "chunk-CNVCH5N7": {
+      "file": "chunk-CNVCH5N7.js"
+    },
     "chunk-X4I6YUAK": {
       "file": "chunk-X4I6YUAK.js"
+    },
+    "chunk-V6TY7KAL": {
+      "file": "chunk-V6TY7KAL.js"
     }
   }
 }

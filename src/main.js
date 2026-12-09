@@ -8,14 +8,18 @@ import { etiketKur } from './scene/etiketler.js';
 import { panelKur } from './ui/panel.js';
 import { guncellemeKur } from './ui/guncelleme.js';
 import { geceYarisinaMs } from './lib/bicim.js';
+import { degisebilirStore } from './data/degisebilir.js';
+import { firebaseHazirMi, firebaseBaslat } from './data/firebase.js';
+import { createFirestoreStore } from './data/firestoreStore.js';
+import { firebaseConfig, kullanicilar } from './data/firebaseAyar.js';
+import { girisKur, bildir } from './ui/giris.js';
 
 const $ = (id) => document.getElementById(id);
 
 async function basla() {
 
   let panel = null;
-  const store = createStore();
-  if (import.meta.env.DEV) (await import('./data/ornek.js')).ornekYukle(store);
+  const store = degisebilirStore(); // asıl store oturuma göre aşağıda bağlanır
 
   const sahne = sahneKur($('sahne'));
   const { nesneler, noktalar, kapi } = evKur(sahne.scene);
@@ -85,8 +89,42 @@ async function basla() {
   function paneliKapat() { panel.kapat(); }
 
   tazele();
+  const giris = baglan();
   await sahne.genel(2400);
   etiketler.goster(true);
+  await giris;
+
+  // Ayar boşsa yerel depolama (geliştirme), doluysa Firebase + giriş ekranı.
+  async function baglan() {
+    if (!firebaseHazirMi(firebaseConfig)) {
+      const yerel = createStore();
+      if (import.meta.env.DEV) (await import('./data/ornek.js')).ornekYukle(yerel);
+      store.bagla(yerel);
+      return;
+    }
+    const fb = await firebaseBaslat(firebaseConfig);
+    const girisEkrani = girisKur($('giris'), { girisYap: fb.girisYap });
+    const hesap = $('hesap');
+    let ad = '';
+    hesap.addEventListener('click', async () => {
+      if (!confirm(`${ad} olarak giriş yapıldı.\nÇıkış yapılsın mı?`)) return;
+      await eveDon();
+      await fb.cikisYap();
+    });
+    fb.oturumuIzle((kullanici) => {
+      if (kullanici) {
+        ad = kullanicilar[kullanici.uid] ?? kullanici.email ?? 'Biri';
+        store.bagla(createFirestoreStore({ db: fb.db, ad, hataBildir: bildir, fs: fb.fs }));
+        hesap.textContent = ad.slice(0, 1).toLocaleUpperCase('tr-TR');
+        hesap.hidden = false;
+        girisEkrani.gizle();
+      } else {
+        store.bagla(null); // önceki kişinin verisi ekranda kalmasın
+        hesap.hidden = true;
+        girisEkrani.goster();
+      }
+    });
+  }
 }
 
 if (!import.meta.env.DEV) guncellemeKur($('guncelleme'));

@@ -415,6 +415,7 @@ import {
   ZeroStencilOp,
   createCanvasElement
 } from "./chunk-X4I6YUAK.js";
+import "./chunk-V6TY7KAL.js";
 export {
   ACESFilmicToneMapping,
   AddEquation,

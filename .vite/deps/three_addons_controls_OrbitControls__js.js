@@ -10,6 +10,7 @@ import {
   Vector2,
   Vector3
 } from "./chunk-X4I6YUAK.js";
+import "./chunk-V6TY7KAL.js";
 
 // node_modules/three/examples/jsm/controls/OrbitControls.js
 var _changeEvent = { type: "change" };

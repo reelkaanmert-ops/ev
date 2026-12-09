@@ -196,3 +196,13 @@ body.girissiz #baslik, body.girissiz #ipucu, body.girissiz #etiketler, body.giri
   animation: belir-tam .25s ease-out;
 }
 #bildirim[hidden] { display: none; }
+
+/* hesap düğmesi */
+#hesap {
+  position: fixed; top: calc(18px + var(--ust)); right: calc(18px + env(safe-area-inset-right, 0px)); z-index: 5;
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--cizgi);
+  background: var(--cam-acik); color: var(--amber); font: 800 17px 'Bricolage Grotesque', sans-serif;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); cursor: pointer;
+  opacity: 0; animation: belir 1s .6s forwards;
+}
+#hesap[hidden], body.odada #hesap, body.girissiz #hesap { display: none; }

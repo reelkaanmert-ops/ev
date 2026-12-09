@@ -7,6 +7,8 @@ const HATALAR = {
   'auth/network-request-failed': 'İnternet bağlantısı yok.',
   'auth/too-many-requests': 'Çok fazla deneme. Biraz bekleyin.',
   'auth/user-disabled': 'Bu hesap kapatılmış.',
+  'auth/configuration-not-found': 'Firebase'de e-posta girişi henüz açılmamış.',
+  'auth/operation-not-allowed': 'Firebase'de e-posta girişi henüz açılmamış.',
 };
 
 export function girisHataMetni(kod) {

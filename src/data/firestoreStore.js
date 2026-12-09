@@ -35,7 +35,8 @@ export function createFirestoreStore({ db, ad, hataBildir, fs }) {
         (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
         (err) => {
           console.error(err);
-          hataCb?.(err);
+          if (hataCb) hataCb(err);
+          else hataBildir(err?.code === 'permission-denied' ? 'Veriler okunamadı: izin yok.' : 'Veriler okunamadı.');
         },
       );
     },

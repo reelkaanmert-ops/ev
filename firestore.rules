@@ -1,0 +1,15 @@
+rules_version = '2';
+// Evimiz güvenlik kuralları. Firebase konsolu → Firestore Database → Rules sekmesine yapıştırılır.
+// Yalnız aşağıdaki iki kullanıcı (Authentication → Users → User UID) okuyup yazabilir.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function evdenMi() {
+      return request.auth != null
+        && request.auth.uid in ['UID_KAAN', 'UID_ES'];
+    }
+    match /evler/{ev}/{bolum}/{kayit} {
+      allow read, write: if evdenMi();
+    }
+    // Bunun dışındaki her şey kapalı.
+  }
+}
