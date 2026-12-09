@@ -52,3 +52,17 @@ test('pointercancel sürüklemeyi sıfırlar', () => {
   expect(eveDon).not.toHaveBeenCalled();
   expect(p.durum).toBe('yarim');
 });
+
+test('form açıkken aşağı kaydırmak eve dönmez (yazılanlar kaybolmasın)', () => {
+  const eveDon = vi.fn();
+  const p = panelKur(el, { store: sahteStore([]), eveDon });
+  p.ac(alis);
+  el.querySelector('.arac .dugme').click(); // + Ekle → form açılır
+  expect(el.querySelector('form')).toBeTruthy();
+  const t = el.querySelector('.tutamak');
+  const ev = (tur, y) => { const e = new Event(tur); e.clientY = y; e.pointerId = 1; t.dispatchEvent(e); };
+  ev('pointerdown', 300); ev('pointerup', 400); // tam → yarım
+  ev('pointerdown', 300); ev('pointerup', 400); // yarımdan da aşağı
+  expect(eveDon).not.toHaveBeenCalled();
+  expect(p.durum).toBe('yarim');
+});

@@ -29,7 +29,7 @@ html, body {
 #sahne canvas { display: block; touch-action: none; }
 
 #baslik {
-  position: fixed; top: calc(18px + var(--ust)); left: 22px; pointer-events: none;
+  position: fixed; top: calc(18px + var(--ust)); left: calc(22px + env(safe-area-inset-left, 0px)); pointer-events: none;
   opacity: 0; animation: belir 1s .4s forwards;
 }
 #baslik small { letter-spacing: .28em; font-size: 11px; opacity: .55; text-transform: uppercase; }
@@ -75,7 +75,7 @@ body.odada #baslik h1, body.odada #baslik small { opacity: 0; }
 
 /* geri */
 #geri {
-  position: fixed; top: calc(18px + var(--ust)); right: 18px; padding: 10px 16px; border-radius: 999px;
+  position: fixed; top: calc(18px + var(--ust)); right: calc(18px + env(safe-area-inset-right, 0px)); padding: 10px 16px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .2); background: var(--cam-acik); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   color: var(--krem); font: 600 14px 'Bricolage Grotesque', sans-serif; font-family: inherit; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s;
 }

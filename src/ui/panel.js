@@ -120,7 +120,7 @@ export function panelKur(el, { store, eveDon }) {
       const dy = e.clientY - basY;
       basY = null;
       if (dy < -40) durumYap('tam');
-      else if (dy > 40) el.dataset.durum === 'tam' ? durumYap('yarim') : eveDon();
+      else if (dy > 40) el.dataset.durum === 'tam' || formAcik ? durumYap('yarim') : eveDon();
       else if (Math.abs(dy) < 6 && s === tutamak) durumYap(el.dataset.durum === 'tam' ? 'yarim' : 'tam');
     });
   });

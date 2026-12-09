@@ -6,12 +6,15 @@ const SVG = 'http://www.w3.org/2000/svg';
 export function etiketKur({ kamera, noktalar, moduller, tiklaninca, kapsayici, svg }) {
   const tmp = new THREE.Vector3();
   // iPhone çentiği: üst güvenli boşluğu bir kez ölç, etiketler başlığın altına inmesin.
-  let guvenliUst = 0;
+  let guvenliUst = 0, guvenliSol = 0, guvenliSag = 0;
   function guvenliOlc() {
     const prob = document.createElement('div');
-    prob.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden';
+    prob.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);width:0;visibility:hidden';
     document.body.appendChild(prob);
     guvenliUst = prob.offsetHeight;
+    const cs = getComputedStyle(prob);
+    guvenliSol = parseFloat(cs.paddingLeft) || 0;
+    guvenliSag = parseFloat(cs.paddingRight) || 0;
     prob.remove();
   }
   guvenliOlc();
@@ -40,7 +43,7 @@ export function etiketKur({ kamera, noktalar, moduller, tiklaninca, kapsayici, s
       const x = ((tmp.x + 1) / 2) * innerWidth;
       const y = ((1 - tmp.y) / 2) * innerHeight;
       const w = k.el.offsetWidth, h = k.el.offsetHeight;
-      const lx = Math.max(10, Math.min(innerWidth - w - 10, x + k.n.dx * olcek - w / 2));
+      const lx = Math.max(10 + guvenliSol, Math.min(innerWidth - w - 10 - guvenliSag, x + k.n.dx * olcek - w / 2));
       const ly = Math.max(ust, Math.min(innerHeight - h - 50, y + k.n.dy * olcek - h / 2));
       return { k, x, y, w, h, lx, ly };
     });
