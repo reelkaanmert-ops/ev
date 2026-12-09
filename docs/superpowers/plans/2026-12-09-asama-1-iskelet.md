@@ -50,7 +50,7 @@
 
 ---
 
-### Görev 1: Proje iskeleti, yayın hattı, BENİOKU
+### Task 1: Proje iskeleti, yayın hattı, BENİOKU
 
 **Files:**
 - Create: `package.json`, `vite.config.js`, `index.html`, `src/main.js`, `src/style.css`, `.gitignore`, `BENİOKU.md`, `.github/workflows/deploy.yml`, `tests/smoke.test.js`
@@ -87,7 +87,7 @@
   - Veriler kodda değil, Aşama 2'den sonra Firebase'de.
 - [ ] **Step 10:** Commit: `chore: proje iskeleti ve GitHub Pages yayını`.
 
-### Görev 2: Yardımcılar ve yerel veri katmanı
+### Task 2: Yardımcılar ve yerel veri katmanı
 
 **Files:**
 - Create: `src/lib/bicim.js`, `src/data/store.js`, `tests/bicim.test.js`, `tests/store.test.js`
@@ -127,7 +127,7 @@
 - [ ] **Step 5:** `npm test` çalıştır. Beklenen: PASS.
 - [ ] **Step 6:** Commit: `feat: biçim yardımcıları ve yerel veri katmanı`.
 
-### Görev 3: Beş bölümün tanımları ve özetleri
+### Task 3: Beş bölümün tanımları ve özetleri
 
 **Files:**
 - Create: `src/modules/ecza.js`, `yiyecek.js`, `fatura.js`, `gelir.js`, `alis.js`, `src/modules/index.js`, `src/data/ornek.js`, `tests/moduller.test.js`
@@ -176,7 +176,7 @@
 - [ ] **Step 4:** `npm test` çalıştır. Beklenen: PASS.
 - [ ] **Step 5:** Commit: `feat: beş bölümün tanımları ve özetleri`.
 
-### Görev 4: 3D ev sahnesi, etiketler ve kamera uçuşu
+### Task 4: 3D ev sahnesi, etiketler ve kamera uçuşu
 
 Deneme sürümünü modüllere ayırıp gerçek koda taşı. Ev geometrisi, renkler, nesne konumları ve kamera noktaları deneme dosyasından aynen alınır.
 
@@ -212,7 +212,7 @@ Deneme sürümünü modüllere ayırıp gerçek koda taşı. Ev geometrisi, renk
 - [ ] **Step 6:** `npm test` (önceki testler hâlâ PASS) ve `npm run build` çalıştır.
 - [ ] **Step 7:** Commit: `feat: 3D ev ana ekranı ve kamera uçuşu`.
 
-### Görev 5: Alt panel, liste ve form
+### Task 5: Alt panel, liste ve form
 
 **Files:**
 - Create: `src/ui/panel.js`, `src/ui/liste.js`, `src/ui/form.js`, `tests/form.test.js`
@@ -250,7 +250,7 @@ Deneme sürümünü modüllere ayırıp gerçek koda taşı. Ev geometrisi, renk
   - Sayfayı yenile. Beklenen 2: Kayıt hâlâ durur.
 - [ ] **Step 7:** Commit: `feat: alt panel, liste ve formlar`.
 
-### Görev 6: PWA (ana ekrana ekleme ve güncelleme uyarısı)
+### Task 6: PWA (ana ekrana ekleme ve güncelleme uyarısı)
 
 **Files:**
 - Create: `public/ikon-192.png`, `public/ikon-512.png`, `public/apple-touch-icon.png` (180×180), `src/ui/guncelleme.js`
@@ -271,7 +271,7 @@ Deneme sürümünü modüllere ayırıp gerçek koda taşı. Ev geometrisi, renk
   - Ağ kapatılıp sayfa yenilenince uygulama yine açılıyor.
 - [ ] **Step 5:** Commit: `feat: PWA ve güncelleme uyarısı`.
 
-### Görev 7: GitHub'a gönderme ve yayın (Kaan ile birlikte)
+### Task 7: GitHub'a gönderme ve yayın (Kaan ile birlikte)
 
 Bu görevde Claude kendi başına hesap ya da depo açmaz. Giriş ve şifre adımlarını Kaan yapar.
 
