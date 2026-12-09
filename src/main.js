@@ -5,6 +5,7 @@ import { moduller, modulBul } from './modules/index.js';
 import { sahneKur, oranCarpani } from './scene/sahne.js';
 import { evKur } from './scene/ev.js';
 import { etiketKur } from './scene/etiketler.js';
+import { panelKur } from './ui/panel.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -62,9 +63,9 @@ async function basla() {
   $('geri').addEventListener('click', eveDon);
   addEventListener('keydown', (e) => { if (e.key === 'Escape') eveDon(); });
 
-  // Görev 5'te gerçek panelle değişecek.
-  function paneliAc(m) { console.log('panel aç', m.id); }
-  function paneliKapat() {}
+  const panel = panelKur($('panel'), { store, eveDon });
+  function paneliAc(m) { panel.ac(m); }
+  function paneliKapat() { panel.kapat(); }
 
   await sahne.genel(2400);
   etiketler.goster(true);

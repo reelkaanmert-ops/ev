@@ -62,8 +62,11 @@ export function etiketKur({ kamera, noktalar, moduller, tiklaninca, kapsayici, s
     }
   }
 
+  let bekleyenler = [];
   function goster(acik) {
-    kayitlar.forEach((k, i) => setTimeout(() => {
+    // Önceki sıralı belirmeyi iptal et: açılış sürerken odaya gidilirse geç kalan etiket belirmesin.
+    bekleyenler.forEach(clearTimeout);
+    bekleyenler = kayitlar.map((k, i) => setTimeout(() => {
       k.el.classList.toggle('gorunur', acik);
       k.nokta.classList.toggle('gorunur', acik);
       k.cizgi.style.opacity = acik ? 1 : 0;

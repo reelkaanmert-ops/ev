@@ -32,7 +32,8 @@ export default {
     if (item.odendi) return { baslik, deger: `ödendi${item.tutar ? ` · ${paraYaz(item.tutar)}` : ''}`, uyari: false };
     if (!item.sonOdeme) return { baslik, deger: '', uyari: false };
     const g = gunFarki(item.sonOdeme, bugun);
-    const deger = g < 0 ? `gecikti · ${tarihYaz(item.sonOdeme)}` : tarihYaz(item.sonOdeme);
+    const tarih = g < 0 ? `gecikti · ${tarihYaz(item.sonOdeme)}` : tarihYaz(item.sonOdeme);
+    const deger = item.tutar ? `${tarih} · ${paraYaz(item.tutar)}` : tarih;
     return { baslik, deger, uyari: g <= FATURA_ESIK };
   },
   ozet(items, bugun = new Date()) {
