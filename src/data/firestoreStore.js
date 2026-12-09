@@ -14,7 +14,8 @@ function temizle(veri) {
 
 export function createFirestoreStore({ db, ad, hataBildir, fs }) {
   const kolon = (col) => fs.collection(db, ...YOL, col);
-  const belge = (col, id) => fs.doc(kolon(col), id);
+  // Yeni kimlik için doc() tek argümanla çağrılmalı; açık undefined hata verir.
+  const belge = (col, id) => (id === undefined ? fs.doc(kolon(col)) : fs.doc(kolon(col), id));
 
   function izle(is) {
     const bildir = (err) => {

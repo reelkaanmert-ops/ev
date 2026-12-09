@@ -5,7 +5,12 @@ function sahteFs({ setDoc = () => new Promise(() => {}) } = {}) {
   let sayac = 0;
   const fs = {
     collection: vi.fn((db, ...yol) => ({ yol: yol.join('/') })),
-    doc: vi.fn((ref, id) => ({ id: id ?? `yeni${++sayac}`, yol: `${ref.yol}/${id ?? `yeni${sayac}`}` })),
+    // Gerçek Firestore gibi: yeni kimlik yalnız tek argümanla üretilir; açık undefined hata verir.
+    doc: vi.fn(function (ref, id) {
+      if (arguments.length > 1 && id === undefined) throw new Error('Function doc() cannot be called with an empty path.');
+      const kimlik = arguments.length === 1 ? `yeni${++sayac}` : id;
+      return { id: kimlik, yol: `${ref.yol}/${kimlik}` };
+    }),
     onSnapshot: vi.fn(),
     setDoc: vi.fn(setDoc),
     updateDoc: vi.fn(() => Promise.resolve()),

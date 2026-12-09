@@ -19,15 +19,11 @@ export async function firebaseBaslat(ayar) {
     // iOS ana ekran uygulamasında oturum kalıcı olsun.
     persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence],
   });
-  let db;
-  try {
-    db = fs.initializeFirestore(app, {
-      localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }),
-    });
-  } catch (err) {
-    console.warn('Kalıcı önbellek açılamadı, bellek önbelleği kullanılıyor.', err);
-    db = fs.initializeFirestore(app, {});
-  }
+  // IndexedDB yoksa SDK kendisi bellek önbelleğine düşer.
+  const db = fs.initializeFirestore(app, {
+    localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }),
+    ignoreUndefinedProperties: true,
+  });
   return {
     auth,
     db,
