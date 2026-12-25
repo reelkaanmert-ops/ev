@@ -74,11 +74,12 @@ export function kodEkraniKur(el, { baglan }) {
 }
 
 let bildirimZamani = null;
-/** Ekranın üstünde 4 saniyelik kısa bir mesaj. */
-export function bildir(metin) {
+/** Ekranın altında 4 saniyelik kısa bir mesaj. bilgi: hata değil, haber. */
+export function bildir(metin, bilgi = false) {
   const b = document.getElementById('bildirim');
   if (!b) return;
   b.textContent = metin;
+  b.classList.toggle('bilgi', bilgi);
   b.hidden = false;
   clearTimeout(bildirimZamani);
   bildirimZamani = setTimeout(() => { b.hidden = true; }, 4000);
