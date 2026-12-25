@@ -40,6 +40,8 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
   ekle.addEventListener('click', () => formGoster());
   arac.append(ara, ekle);
   const listeKap = document.createElement('div');
+  const temizle = Object.assign(document.createElement('button'), { type: 'button', className: 'dugme ikincil temizle' });
+  temizle.addEventListener('click', alinanlariTemizle);
 
   function listeGoster(items) {
     sonItems = items;
@@ -50,11 +52,20 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
       duzenle: (item) => formGoster(item),
       alindiDegistir: (item) => guvenli(() => store.update(modul.id, item.id, { [modul.isaretlenir]: !item[modul.isaretlenir] })),
     }));
+    const alinan = modul.id === 'alis' && !arama ? items.filter((it) => it.alindi).length : 0;
+    temizle.textContent = `Alınanları temizle (${alinan})`;
+    temizle.hidden = !alinan;
     if (modul.dokum && items.length && !arama) {
       listeKap.prepend(ayOzetiCiz(modul.dokum(items, new Date(), secilenAy), (ay) => { secilenAy = ay; ciz(); }));
     }
     arac.hidden = !items.length;
-    if (govde.firstChild !== arac) govde.replaceChildren(arac, listeKap);
+    if (govde.firstChild !== arac) govde.replaceChildren(arac, listeKap, temizle);
+  }
+
+  function alinanlariTemizle() {
+    const alinanlar = sonItems.filter((it) => it.alindi);
+    if (!confirm(`Alınan ${alinanlar.length} madde listeden silinsin mi?`)) return;
+    return guvenli(() => store.toplu(alinanlar.map((it) => ({ tur: 'sil', col: 'alis', id: it.id }))));
   }
 
   function ciz() { listeGoster(sonItems); }

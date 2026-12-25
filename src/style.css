@@ -121,9 +121,12 @@ body.odada #geri { opacity: 1; pointer-events: auto; }
 .satir .b small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--solgun); overflow: hidden; text-overflow: ellipsis; }
 .satir .d { color: var(--solgun); font-size: 14px; white-space: nowrap; }
 .satir .d.uyari { color: var(--amber); }
-.satir.alindi .b { text-decoration: line-through; opacity: .45; }
+.satir.alindi .b { opacity: .45; }
+.satir.alindi .ad { text-decoration: line-through; }
 .satir .kutu { width: 22px; height: 22px; border-radius: 7px; border: 2px solid rgba(255, 255, 255, .35); flex: none; display: grid; place-items: center; font-size: 13px; }
 .satir.alindi .kutu { background: var(--amber); border-color: var(--amber); color: var(--amber-koyu); }
+.temizle { display: block; width: 100%; margin-top: 16px; }
+.temizle[hidden] { display: none; }
 @keyframes satir-gel { from { opacity: 0; transform: translateY(8px); } }
 .bos { text-align: center; padding: 34px 0 10px; color: var(--solgun); }
 .bos .dugme { margin-top: 14px; }

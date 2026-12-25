@@ -58,7 +58,7 @@ export function listeCiz(modul, items, eylemler) {
     }
     const b = document.createElement('span');
     b.className = 'b';
-    b.textContent = s.baslik;
+    b.append(Object.assign(document.createElement('span'), { className: 'ad', textContent: s.baslik }));
     if (s.alt) {
       const a = document.createElement('small');
       a.textContent = s.alt;
