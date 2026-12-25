@@ -1,5 +1,6 @@
 // Odaya yaklaşınca alttan açılan buzlu panel: yarım → tam, aşağı kaydırınca bir kademe iner.
 import { listeCiz } from './liste.js';
+import { ayOzetiCiz } from './ayOzeti.js';
 import { formCiz, formOku, hatalariGoster } from './form.js';
 
 /**
@@ -24,6 +25,7 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
   let birak = null;
   let arama = '';
   let formAcik = false;
+  let secilenAy; // ay özetinde bakılan ay; boşsa bu ay
   let sonItems = []; // subscribe'tan gelen son liste; UI store.list okumaz (Aşama 2: Firebase)
 
   function durumYap(d) { el.dataset.durum = d; }
@@ -48,6 +50,9 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
       duzenle: (item) => formGoster(item),
       alindiDegistir: (item) => guvenli(() => store.update(modul.id, item.id, { [modul.isaretlenir]: !item[modul.isaretlenir] })),
     }));
+    if (modul.dokum && items.length && !arama) {
+      listeKap.prepend(ayOzetiCiz(modul.dokum(items, new Date(), secilenAy), (ay) => { secilenAy = ay; ciz(); }));
+    }
     arac.hidden = !items.length;
     if (govde.firstChild !== arac) govde.replaceChildren(arac, listeKap);
   }
@@ -148,6 +153,7 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
   return {
     ac(m) {
       modul = m;
+      secilenAy = undefined;
       arama = '';
       ara.value = '';
       govde.replaceChildren();
