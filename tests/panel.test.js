@@ -1,6 +1,7 @@
 import { test, expect, vi, beforeEach } from 'vitest';
 import { panelKur } from '../src/ui/panel.js';
 import alis from '../src/modules/alis.js';
+import fatura from '../src/modules/fatura.js';
 
 function sahteStore(items = []) {
   const dinleyiciler = [];
@@ -65,4 +66,33 @@ test('form açıkken aşağı kaydırmak eve dönmez (yazılanlar kaybolmasın)'
   ev('pointerdown', 300); ev('pointerup', 400); // yarımdan da aşağı
   expect(eveDon).not.toHaveBeenCalled();
   expect(p.durum).toBe('yarim');
+});
+
+const kaydet = async (degisiklik) => {
+  const form = el.querySelector('form');
+  degisiklik(form.elements);
+  form.dispatchEvent(new Event('submit', { cancelable: true }));
+  await new Promise((r) => setTimeout(r, 0));
+};
+
+test('düzenlemede yalnız değişen alanlar yazılır (eşin aynı andaki değişikliği ezilmesin)', async () => {
+  const store = sahteStore([{ id: '1', ad: 'Süt', miktar: '1 lt', alindi: false }]);
+  panelKur(el, { store, eveDon() {} }).ac(alis);
+  el.querySelector('.duzenle').click();
+  await kaydet((e) => { e.namedItem('miktar').value = '2 lt'; });
+  expect(store.update).toHaveBeenCalledWith('alis', '1', { miktar: '2 lt' });
+});
+
+test('fatura kaydı güncel listeye göre topluca yazılır ve mesaj gösterilir', async () => {
+  const acik = { id: 'f1', tur: 'su', tutar: 90, sonOdeme: '2026-12-28', odendi: false, tekrar: true };
+  const store = sahteStore([acik]);
+  store.toplu = vi.fn();
+  const bildir = vi.fn();
+  panelKur(el, { store, eveDon() {}, bildir, listeler: () => ({ gelir: [] }) }).ac(fatura);
+  el.querySelector('.satir').click();
+  await kaydet((e) => { e.namedItem('odendi').checked = true; });
+  const [islemler] = store.toplu.mock.calls[0];
+  expect(islemler.map((i) => `${i.tur} ${i.col} ${i.id}`)).toEqual(['guncelle fatura f1', 'ekle gelir fatura-f1', 'ekle fatura f1-2027-01']);
+  expect(bildir).toHaveBeenCalledWith(expect.stringMatching(/gider/i), true);
+  expect(el.querySelector('form')).toBeNull();
 });

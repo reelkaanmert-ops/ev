@@ -43,7 +43,7 @@ Telefonda uygulama bir sonraki açılışta **"Yeni sürüm var · Yenile"** uya
 ## Veriler nerede?
 
 - Veriler Firebase'de (proje `evfire-ca51a`, Firestore) `evler/<ev kodu>/` altında tutulur. Kod değişiklikleri verilere dokunmaz.
-- **Ev kodu** iki telefonu aynı eve bağlar. Telefonda ilk açılışta bir kez sorulur. Kod depoya yazılmaz; kaybedilmesin diye ikinizin Notlar'ında dursun. Sızarsa: sağ üstteki baş harf düğmesi → telefonu evden çıkar, yeni kodla yeniden bağlan (eski evdeki kayıtlar yeni koda taşınmaz).
+- **Ev kodu** iki telefonu aynı eve bağlar. Telefonda ilk açılışta bir kez sorulur. Kod depoya yazılmaz; kaybedilmesin diye ikinizin Notlar'ında dursun. Bağlı bir telefonda sağ üstteki baş harf düğmesi → **Göster** ya da **Kopyala** ile koda ulaşılır. Sızarsa: aynı pencereden telefonu evden çıkar, yeni kodla yeniden bağlan (eski evdeki kayıtlar yeni koda taşınmaz).
 - **Güvenlik kuralları** `firestore.rules` dosyasında. Değişirse içeriği Firebase konsolu → Firestore Database → Rules sekmesine yapıştırıp **Publish** de.
 - `npm run dev` yerel depolama ve örnek verilerle çalışır, gerçek verilere dokunmaz. Gerçek Firebase'le denemek için `npm run dev:firebase` (dikkat: gerçek ortak veri).
 

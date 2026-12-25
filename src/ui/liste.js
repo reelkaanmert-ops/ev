@@ -12,7 +12,7 @@ const SIRALAMA = {
 function eslesir(modul, item, arama) {
   if (!arama) return true;
   const s = modul.satir(item);
-  return `${s.baslik} ${s.deger}`.toLocaleLowerCase('tr').includes(arama.toLocaleLowerCase('tr'));
+  return `${s.baslik} ${s.alt ?? ''} ${s.deger}`.toLocaleLowerCase('tr').includes(arama.toLocaleLowerCase('tr'));
 }
 
 function dugme(sinif, metin, etiket, tiklaninca) {
@@ -98,6 +98,11 @@ export function listeCiz(modul, items, eylemler) {
     const b = document.createElement('span');
     b.className = 'b';
     b.textContent = s.baslik;
+    if (s.alt) {
+      const a = document.createElement('small');
+      a.textContent = s.alt;
+      b.append(a);
+    }
     const d = document.createElement('span');
     d.className = `d${s.uyari ? ' uyari' : ''}`;
     d.textContent = s.deger;

@@ -57,3 +57,16 @@ test('yanlış şekilli JSON (null/sayı öğeler) ayıklanır', () => {
   b.setItem('ev.v1.ecza', JSON.stringify([null, 1, 'x', { ad: 'Parol', id: 'a' }]));
   expect(createStore(b).list('ecza')).toEqual([{ ad: 'Parol', id: 'a' }]);
 });
+
+test('toplu: ekle, guncelle ve sil birlikte uygulanır, aboneler son hali görür', () => {
+  const s = createStore(sahteBackend());
+  const a = s.add('fatura', { tur: 'su' });
+  const b = s.add('gelir', { tutar: 1 });
+  s.toplu([
+    { tur: 'guncelle', col: 'fatura', id: a.id, veri: { odendi: true } },
+    { tur: 'ekle', col: 'fatura', id: 'yeni', veri: { tur: 'su' } },
+    { tur: 'sil', col: 'gelir', id: b.id },
+  ]);
+  expect(s.list('fatura')).toMatchObject([{ id: a.id, tur: 'su', odendi: true }, { id: 'yeni', ekleyen: 'ben' }]);
+  expect(s.list('gelir')).toEqual([]);
+});
