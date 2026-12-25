@@ -127,6 +127,26 @@ body.odada #geri { opacity: 1; pointer-events: auto; }
 .bos { text-align: center; padding: 34px 0 10px; color: var(--solgun); }
 .bos .dugme { margin-top: 14px; }
 
+/* ay özeti */
+.ay-ozeti { margin: 10px 0 8px; padding: 6px 14px 12px; border-radius: 18px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.ay-ust { display: flex; align-items: center; margin: 0 -10px; }
+.ay-ust strong { flex: 1; text-align: center; font-size: 15px; }
+.ay-ust button { width: 44px; height: 44px; border: none; border-radius: 12px; background: none; color: var(--krem); font-family: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.ay-ust button:active { background: rgba(255, 255, 255, .08); }
+.ay-ust button:disabled { opacity: .25; cursor: default; }
+.ay-toplam { display: flex; justify-content: space-between; gap: 12px; }
+.ay-toplam div:last-child { text-align: right; }
+.ay-toplam small { display: block; color: var(--solgun); font-size: 12px; }
+.ay-toplam b { font-size: 20px; font-weight: 700; }
+.ay-fark { margin: 6px 0 0; color: var(--solgun); font-size: 13px; }
+.ay-kategoriler { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ay-kategoriler .ay-satir { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+.ay-kategoriler .ad { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ay-kategoriler .degisim { color: var(--solgun); font-size: 12px; white-space: nowrap; }
+.ay-kategoriler .tutar { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ay-kategoriler .cubuk { height: 6px; margin-top: 5px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.ay-kategoriler .cubuk span { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--amber); }
+
 /* form */
 .form { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
 .alan label { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--solgun); margin-bottom: 6px; }
