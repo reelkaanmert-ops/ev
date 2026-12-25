@@ -74,7 +74,7 @@ export default {
   ad: 'Gelir-gider',
   ik: '📈',
   nesne: 'masa',
-  yer: 'Salondaki çalışma masası',
+  yer: 'Çalışma odasındaki masa',
   alanlar: [
     { ad: 'tarih', etiket: 'Tarih', tur: 'tarih', zorunlu: true, varsayilan: 'bugun' },
     { ad: 'tutar', etiket: 'Tutar', tur: 'para', zorunlu: true },

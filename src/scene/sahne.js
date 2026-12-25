@@ -42,7 +42,7 @@ export function sahneKur(kapsayici) {
   gunes.shadow.bias = -0.0006;
   scene.add(gunes);
   const sicak = new THREE.PointLight(0xffb070, 6, 9, 1.6);
-  sicak.position.set(-3, 2.2, -1);
+  sicak.position.set(-0.6, 2.2, 1.9); // salonun üstü
   scene.add(sicak);
 
   let ucusDurumu = null;
@@ -55,6 +55,7 @@ export function sahneKur(kapsayici) {
     kontrol.enabled = false;
     kontrol.autoRotate = false;
     genelde = false;
+    kontrol.minDistance = 0; // yoksa kontrol, odaya yaklaşan kamerayı geri iter
     return new Promise((coz) => {
       ucusDurumu = { p0: kamera.position.clone(), t0: kontrol.target.clone(), p1: konum.clone(), t1: hedef.clone(), bas: performance.now(), sure: sureMs, coz };
     });
@@ -64,6 +65,7 @@ export function sahneKur(kapsayici) {
     const tamam = await ucus(genelKonum(), GENEL.hedef, sureMs);
     if (tamam) {
       genelde = true;
+      kontrol.minDistance = 9;
       kontrol.enabled = true;
       kontrol.autoRotate = true;
     }
