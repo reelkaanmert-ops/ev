@@ -3,6 +3,7 @@ import * as webpush from 'web-push';
 import { hatirlatma } from '../src/lib/hatirlatma.js';
 import { anahtarUret, bildirimDurumu } from '../src/data/bildirim.js';
 import { bildirimSatiriKur } from '../src/ui/bildirimSatiri.js';
+import { faturaKaydet } from '../src/modules/faturaAkisi.js';
 import { calistir } from '../scripts/bildirim-gonder.mjs';
 
 const BUGUN = new Date(2026, 11, 25, 9, 17);
@@ -20,6 +21,14 @@ test('birden çok fatura tek bildirimde, en yakın önce', () => {
   const h = hatirlatma([f('su', '2026-12-28'), f('elektrik', '2026-12-25')], BUGUN);
   expect(h.baslik).toBe('2 faturanın son ödemesi yaklaştı');
   expect(h.metin).toBe('Elektrik: bugün\nSu: 3 gün sonra');
+});
+
+test('ödenen faturanın kendiliğinden açılan gelecek ayı için de haber verilir', () => {
+  const kasim = { id: 'x', tur: 'internet', tutar: 300, sonOdeme: '2026-11-28', odendi: false, tekrar: true };
+  const { islemler } = faturaKaydet({ id: 'x', onceki: kasim, degisen: { odendi: true }, faturalar: [kasim], gelirler: [] });
+  const acilan = islemler.find((i) => i.tur === 'ekle' && i.col === 'fatura');
+  const liste = [{ ...kasim, odendi: true }, { ...acilan.veri, id: acilan.id }];
+  expect(hatirlatma(liste, BUGUN)).toEqual({ baslik: 'İnternet faturası', metin: 'Son ödeme 3 gün sonra' });
 });
 
 function sahteVeri({ bildirim, fatura = [f('su', '2026-12-26')] }) {

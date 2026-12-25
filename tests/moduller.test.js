@@ -68,3 +68,16 @@ test('satir her bölümde başlık ve değer verir', () => {
     expect(s.deger).not.toMatch(/NaN|undefined/);
   }
 });
+
+test('ecza satırı: tarihi olan ilacın miktarı da görünür', () => {
+  const s = ecza.satir({ ad: 'Parol', miktar: 1, birim: 'kutu', skt: '2027-01-05' }, bugun);
+  expect(s.alt).toBe('1 kutu');
+  expect(s.deger).toBe('SKT 05.01.2027');
+});
+
+test('yiyecek: uyarı son 5 günde başlar, miktar ve yer uyarıda da görünür', () => {
+  const sut = (skt) => yiyecek.satir({ ad: 'Süt', miktar: 1, birim: 'lt', yer: 'buzdolabı', skt }, bugun);
+  expect(sut('2026-12-14')).toMatchObject({ uyari: false, alt: '1 lt · buzdolabı' });
+  expect(sut('2026-12-13')).toMatchObject({ uyari: true, alt: '1 lt · buzdolabı', deger: 'SKT 13.12.2026' });
+  expect(yiyecek.ozet([{ ad: 'Süt', skt: '2026-12-14' }], bugun).uyari).toBe(false);
+});

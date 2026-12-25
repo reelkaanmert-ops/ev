@@ -15,6 +15,7 @@ import { firebaseConfig } from './data/firebaseAyar.js';
 import { kodEkraniKur, baglantiHataMetni, bildir } from './ui/giris.js';
 import { bildirimServisi } from './data/bildirim.js';
 import { bildirimSatiriKur } from './ui/bildirimSatiri.js';
+import { hesapKur } from './ui/hesap.js';
 import { kodCoz } from './lib/evKodu.js';
 
 const $ = (id) => document.getElementById(id);
@@ -88,7 +89,7 @@ async function basla() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape') eveDon(); });
 
   const haber = bildirimSatiriKur();
-  panel = panelKur($('panel'), { store, eveDon, ekler: { fatura: haber.el } });
+  panel = panelKur($('panel'), { store, eveDon, bildir, listeler: () => sonListeler, ekler: { fatura: haber.el } });
   function paneliAc(m) { panel.ac(m); }
   function paneliKapat() { panel.kapat(); }
 
@@ -119,8 +120,10 @@ async function basla() {
     const hesap = $('hesap');
     let ad = '';
     let bildirimler = null;
+    let evKodu = '';
     const evYap = (kod, kisi) => {
       ad = kisi;
+      evKodu = kod;
       store.bagla(createFirestoreStore({ db: fb.db, ev: kod, ad, hataBildir: bildir, fs: fb.fs }));
       bildirimler = bildirimServisi({ db: fb.db, fs: fb.fs, ev: kod, ad });
       haber.bagla(bildirimler);
@@ -137,8 +140,10 @@ async function basla() {
         evYap(kod, kisi);
       },
     });
-    hesap.addEventListener('click', async () => {
-      if (!confirm(`${ad} olarak bu evdesin.\nBu telefon evden çıkarılsın mı? Ev kodunu yeniden yazman gerekir.`)) return;
+    const pencere = hesapKur($('hesap-pencere'), { cik: evdenCik });
+    hesap.addEventListener('click', () => pencere.ac({ ad, kod: evKodu }));
+    async function evdenCik() {
+      if (!confirm(`Bu telefon evden çıkarılsın mı? Ev kodunu yeniden yazman gerekir.`)) return;
       await eveDon();
       bildirimler?.kapat().catch((err) => console.error(err)); // bu telefona artık haber gitmesin
       haber.bagla(null);
@@ -147,7 +152,7 @@ async function basla() {
       localStorage.removeItem('ev.ad');
       hesap.hidden = true;
       ekran.goster();
-    });
+    }
 
     const kayitliKod = kodCoz(localStorage.getItem('ev.kod'));
     const kayitliAd = localStorage.getItem('ev.ad');

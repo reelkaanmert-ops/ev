@@ -32,5 +32,7 @@ export function degisebilirStore() {
     add: (col, data) => gerekli().add(col, data),
     update: (col, id, patch) => gerekli().update(col, id, patch),
     remove: (col, id) => gerekli().remove(col, id),
+    yeniKimlik: (col) => gerekli().yeniKimlik(col),
+    toplu: (islemler) => gerekli().toplu(islemler),
   };
 }

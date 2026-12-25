@@ -21,3 +21,9 @@ test('diğer bölümlerde satıra dokunmak düzenler', () => {
   listeCiz(ecza, [item], { duzenle, ekle() {} }).querySelector('.satir').click();
   expect(duzenle).toHaveBeenCalledWith(item);
 });
+
+test('miktar satırda görünür ve aramayla bulunur', () => {
+  const item = { id: '1', ad: 'Parol', miktar: 1, birim: 'kutu', skt: '2030-01-05' };
+  const el = listeCiz(ecza, [item], { duzenle() {}, ekle() {}, arama: 'kutu' });
+  expect(el.querySelector('.satir').textContent).toContain('1 kutu');
+});
