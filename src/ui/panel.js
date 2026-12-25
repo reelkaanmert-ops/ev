@@ -91,9 +91,11 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
       stogaEkle: (madde, miktar) => guvenli(async () => {
         const is = stokIslemi(madde, yan, miktar);
         if (!is) return;
-        await (is.id ? store.update(is.bolum, is.id, is.veri) : store.add(is.bolum, is.veri));
+        await store.toplu([
+          { tur: is.id ? 'guncelle' : 'ekle', col: is.bolum, id: is.id ?? store.yeniKimlik(is.bolum), veri: is.veri },
+          { tur: 'guncelle', col: 'alis', id: madde.id, veri: { stokta: true } },
+        ]);
         stokMiktarlari.delete(madde.id);
-        await store.update('alis', madde.id, { stokta: true });
       }),
     };
   }
@@ -103,7 +105,7 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
     const bekleyen = alinanlar.filter((it) => { const o = stokOnerisi(it, yan); return o && !o.bitti; }).length;
     const not = bekleyen ? `\n${bekleyen} tanesi henüz stoğa eklenmedi.` : '';
     if (!confirm(`Alınan ${alinanlar.length} madde listeden silinsin mi?${not}`)) return;
-    return guvenli(async () => { for (const it of alinanlar) await store.remove('alis', it.id); });
+    return guvenli(() => store.toplu(alinanlar.map((it) => ({ tur: 'sil', col: 'alis', id: it.id }))));
   }
 
   function ciz() { listeGoster(sonItems); }

@@ -106,16 +106,7 @@ export function listeCiz(modul, items, eylemler) {
     const d = document.createElement('span');
     d.className = `d${s.uyari ? ' uyari' : ''}`;
     d.textContent = s.deger;
-    if (s.alt) {
-      const kim = document.createElement('small');
-      kim.textContent = s.alt;
-      const sutun = document.createElement('span');
-      sutun.className = 'sutun';
-      sutun.append(b, kim);
-      li.append(sutun, d);
-    } else {
-      li.append(b, d);
-    }
+    li.append(b, d);
     if (eylemler.listeyeEkle) {
       const var_ = eylemler.listede(item);
       const sepet = dugme('sepet', var_ ? '✓ Listede' : '🛒', `${item.ad}: alınacaklara ekle`, () => eylemler.listeyeEkle(item));
