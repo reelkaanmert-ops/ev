@@ -15,7 +15,7 @@ export default {
   ],
   satir(item, bugun = new Date()) {
     const skt = sktDurumu(item.skt, bugun);
-    return { baslik: item.ad, deger: skt.metin || miktarYaz(item.miktar, item.birim), uyari: skt.uyari };
+    return { baslik: item.ad, alt: miktarYaz(item.miktar, item.birim), deger: skt.metin, uyari: skt.uyari };
   },
   ozet(items, bugun = new Date()) {
     if (!items.length) return { metin: BOS, uyari: false };

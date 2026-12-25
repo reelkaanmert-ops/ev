@@ -5,9 +5,10 @@ import { formCiz, formOku, hatalariGoster } from './form.js';
 
 /**
  * @param {HTMLElement} el
- * @param {{ store, eveDon: () => void }} secenekler
+ * @param {{ store, eveDon: () => void, bildir?: (metin: string, bilgi?: boolean) => void, listeler?: () => object }} secenekler
+ *   listeler: bütün bölümlerin son listeleri (bölümler arası kayıtlar için)
  */
-export function panelKur(el, { store, eveDon }) {
+export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () => ({}) }) {
   el.innerHTML = `
     <div class="tutamak"><span></span></div>
     <div class="ust">
@@ -72,6 +73,25 @@ export function panelKur(el, { store, eveDon }) {
     }
   }
 
+  // Yalnız değişen alanlar yazılır: form açıkken eşin yaptığı değişiklik ezilmesin.
+  function degisenler(kayit, veri) {
+    const ayni = (alan) => (alan.tur === 'onay' ? !!kayit[alan.ad] === veri[alan.ad] : (kayit[alan.ad] ?? null) === veri[alan.ad]);
+    return Object.fromEntries(modul.alanlar.filter((a) => a.tur !== 'gizli' && a.ad in veri && !ayni(a)).map((a) => [a.ad, veri[a.ad]]));
+  }
+
+  function kaydiYaz(kayit, veri) {
+    const degisen = kayit ? degisenler(kayit, veri) : veri;
+    if (!Object.keys(degisen).length) return;
+    if (modul.kaydet) {
+      const id = kayit?.id ?? store.yeniKimlik(modul.id);
+      const onceki = kayit ? sonItems.find((it) => it.id === id) ?? kayit : null;
+      const { islemler, mesaj } = modul.kaydet({ id, onceki, degisen, listeler: { ...listeler(), [modul.id]: sonItems } });
+      store.toplu(islemler);
+      if (mesaj) bildir(mesaj, true);
+    } else if (kayit) store.update(modul.id, kayit.id, degisen);
+    else store.add(modul.id, veri);
+  }
+
   function formGoster(kayit) {
     formAcik = true;
     durumYap('tam');
@@ -98,7 +118,7 @@ export function panelKur(el, { store, eveDon }) {
       if (Object.keys(hatalar).length) { hatalariGoster(form, hatalar); return; }
       formHata.textContent = '';
       kaydet.disabled = true;
-      const tamam = await guvenli(() => (kayit ? store.update(modul.id, kayit.id, veri) : store.add(modul.id, veri)), formHata);
+      const tamam = await guvenli(() => kaydiYaz(kayit, veri), formHata);
       kaydet.disabled = false;
       if (tamam) formKapat();
     });

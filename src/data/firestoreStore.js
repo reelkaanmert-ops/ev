@@ -31,6 +31,8 @@ export function createFirestoreStore({ db, ev, ad, hataBildir, fs }) {
     }
   }
 
+  const yeniKayit = (data) => ({ ...temizle(data), olusturma: new Date().toISOString(), ekleyen: ad });
+
   return {
     subscribe(col, cb, hataCb) {
       return fs.onSnapshot(
@@ -45,7 +47,7 @@ export function createFirestoreStore({ db, ev, ad, hataBildir, fs }) {
     },
     add(col, data) {
       const ref = belge(col);
-      const kayit = { ...temizle(data), olusturma: new Date().toISOString(), ekleyen: ad };
+      const kayit = yeniKayit(data);
       izle(() => fs.setDoc(ref, kayit));
       return { id: ref.id, ...kayit };
     },
@@ -54,6 +56,19 @@ export function createFirestoreStore({ db, ev, ad, hataBildir, fs }) {
     },
     remove(col, id) {
       izle(() => fs.deleteDoc(belge(col, id)));
+    },
+    yeniKimlik: (col) => belge(col).id,
+    /** Birden çok yazma, hepsi ya da hiçbiri: { tur: 'ekle'|'guncelle'|'sil', col, id, veri }. */
+    toplu(islemler) {
+      izle(() => {
+        const paket = fs.writeBatch(db);
+        for (const { tur, col, id, veri } of islemler) {
+          if (tur === 'ekle') paket.set(belge(col, id), yeniKayit(veri));
+          else if (tur === 'guncelle') paket.update(belge(col, id), temizle(veri));
+          else paket.delete(belge(col, id));
+        }
+        return paket.commit();
+      });
     },
   };
 }
