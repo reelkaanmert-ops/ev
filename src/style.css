@@ -144,6 +144,14 @@ body.odada #geri { opacity: 1; pointer-events: auto; }
 .form .dugmeler { display: flex; gap: 8px; margin-top: 6px; }
 .form .dugmeler .dugme { flex: 1; padding: 14px; }
 
+/* bildirim aç/kapat satırı */
+.haber {
+  display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px;
+  border: 1px solid var(--cizgi); border-radius: 16px; background: rgba(255, 255, 255, .04);
+}
+.haber[hidden], .haber .dugme[hidden] { display: none; }
+.haber p { flex: 1; margin: 0; font-size: 13px; line-height: 1.4; color: var(--solgun); }
+
 /* güncelleme */
 #guncelleme {
   position: fixed; left: 50%; top: calc(14px + var(--ust)); transform: translateX(-50%); z-index: 10;

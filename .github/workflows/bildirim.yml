@@ -1,0 +1,53 @@
+name: Fatura bildirimi
+
+# Her sabah yaklaşan faturalara bakar, evdeki telefonlara bildirim yollar.
+# Gerekli gizli değişken: EV_KODU (Settings → Secrets and variables → Actions).
+on:
+  schedule:
+    # Türkiye saatiyle 09:17 ve 12:17. İkincisi yedek: aynı gün iki kez bildirim gitmez.
+    - cron: '17 6 * * *'
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+    inputs:
+      deneme:
+        description: Bütün telefonlara deneme bildirimi yolla
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bildirim
+
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Istanbul
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/bildirim-gonder.mjs
+        env:
+          EV_KODU: ${{ secrets.EV_KODU }}
+          DENEME: ${{ inputs.deneme }}
+      # GitHub, 60 gün değişiklik olmayan herkese açık depoda zamanlanmış işleri kapatır.
+      # 45 gündür kayıt yoksa küçük bir kayıt at. (Bu kayıt yeni yayın başlatmaz.)
+      - name: Zamanlamayı canlı tut
+        if: always()
+        run: |
+          yas=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          if [ "$yas" -ge 45 ]; then
+            date +%F > .github/canli.txt
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add .github/canli.txt
+            git commit -m 'chore: bildirim zamanlamasını canlı tut'
+            git push
+          fi

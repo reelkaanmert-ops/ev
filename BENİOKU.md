@@ -47,6 +47,19 @@ Telefonda uygulama bir sonraki açılışta **"Yeni sürüm var · Yenile"** uya
 - **Güvenlik kuralları** `firestore.rules` dosyasında. Değişirse içeriği Firebase konsolu → Firestore Database → Rules sekmesine yapıştırıp **Publish** de.
 - `npm run dev` yerel depolama ve örnek verilerle çalışır, gerçek verilere dokunmaz. Gerçek Firebase'le denemek için `npm run dev:firebase` (dikkat: gerçek ortak veri).
 
+## Fatura bildirimi
+
+Son ödemeye 3 gün, 1 gün kala ve son gün, sabah saatlerinde telefonlara bildirim gider. Gönderen, GitHub'da her sabah çalışan **Fatura bildirimi** işidir (`.github/workflows/bildirim.yml`).
+
+Bir kez yapılacaklar:
+1. `firestore.rules` içeriğini Firebase konsolunda yayınla (yukarıdaki gibi).
+2. Depoda **Settings → Secrets and variables → Actions → New repository secret**: adı `EV_KODU`, değeri ev kodu.
+3. Her telefonda: Faturalar → en alttaki **Aç**. iPhone'da uygulama ana ekrandaki simgeden açılmış olmalı (iOS 16.4+).
+
+Denemek için: **Actions → Fatura bildirimi → Run workflow**. Ev kodu değişirse `EV_KODU` da güncellenmeli.
+
+> Depo herkese açık olduğu için işin günlükleri de herkese açık. `scripts/bildirim-gonder.mjs` bu yüzden fatura, ad ve kod yazdırmaz; öyle kalsın.
+
 ## Klasörler
 
 | Yer | İçinde ne var |

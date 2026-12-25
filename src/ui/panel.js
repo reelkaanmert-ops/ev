@@ -4,9 +4,10 @@ import { formCiz, formOku, hatalariGoster } from './form.js';
 
 /**
  * @param {HTMLElement} el
- * @param {{ store, eveDon: () => void }} secenekler
+ * @param {{ store, eveDon: () => void, ekler?: Record<string, HTMLElement> }} secenekler
+ *   ekler: bölüm kimliği → listenin altında duran ek satır
  */
-export function panelKur(el, { store, eveDon }) {
+export function panelKur(el, { store, eveDon, ekler = {} }) {
   el.innerHTML = `
     <div class="tutamak"><span></span></div>
     <div class="ust">
@@ -48,7 +49,7 @@ export function panelKur(el, { store, eveDon }) {
       alindiDegistir: (item) => guvenli(() => store.update(modul.id, item.id, { [modul.isaretlenir]: !item[modul.isaretlenir] })),
     }));
     arac.hidden = !items.length;
-    if (govde.firstChild !== arac) govde.replaceChildren(arac, listeKap);
+    if (govde.firstChild !== arac) govde.replaceChildren(...[arac, listeKap, ekler[modul.id]].filter(Boolean));
   }
 
   function ciz() { listeGoster(sonItems); }
