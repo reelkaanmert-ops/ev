@@ -84,3 +84,33 @@ test('eşin sildiği kaydı düzenlemek "silinmiş" der', async () => {
   await new Promise((r) => setTimeout(r, 0));
   expect(hataBildir).toHaveBeenCalledWith('Kaydedilemedi: kayıt silinmiş.');
 });
+
+test('toplu bütün yazmaları tek pakette gönderir', () => {
+  const fs = sahteFs();
+  const paket = { set: vi.fn(), update: vi.fn(), delete: vi.fn(), commit: vi.fn(() => new Promise(() => {})) };
+  fs.writeBatch = vi.fn(() => paket);
+  const s = createFirestoreStore({ db: {}, ev: 'ev1', ad: 'Kaan', hataBildir() {}, fs });
+  s.toplu([
+    { tur: 'ekle', col: 'gelir', id: 'fatura-f1', veri: { tutar: 5, not: undefined } },
+    { tur: 'guncelle', col: 'fatura', id: 'f1', veri: { odendi: true } },
+    { tur: 'sil', col: 'fatura', id: 'f2' },
+  ]);
+  const [ref, veri] = paket.set.mock.calls[0];
+  expect(ref.yol).toBe('evler/ev1/gelir/fatura-f1');
+  expect(veri).toMatchObject({ tutar: 5, not: null, ekleyen: 'Kaan' });
+  expect(paket.update.mock.calls[0][1]).toEqual({ odendi: true });
+  expect(paket.delete.mock.calls[0][0].yol).toBe('evler/ev1/fatura/f2');
+  expect(paket.commit).toHaveBeenCalledTimes(1);
+  expect(s.yeniKimlik('fatura')).toBe('yeni1');
+});
+
+test('toplu reddedilirse bildirilir', async () => {
+  const hataBildir = vi.fn();
+  const fs = sahteFs();
+  const red = Object.assign(new Error('x'), { code: 'permission-denied' });
+  fs.writeBatch = () => ({ set() {}, commit: () => Promise.reject(red) });
+  const s = createFirestoreStore({ db: {}, ev: 'ev1', ad: 'Kaan', hataBildir, fs });
+  s.toplu([{ tur: 'ekle', col: 'gelir', id: 'a', veri: {} }]);
+  await new Promise((r) => setTimeout(r, 0));
+  expect(hataBildir).toHaveBeenCalledWith('Kaydedilemedi: izin yok.');
+});

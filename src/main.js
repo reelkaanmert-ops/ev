@@ -13,6 +13,7 @@ import { firebaseKullanilsinMi, firebaseBaslat } from './data/firebase.js';
 import { createFirestoreStore } from './data/firestoreStore.js';
 import { firebaseConfig } from './data/firebaseAyar.js';
 import { kodEkraniKur, baglantiHataMetni, bildir } from './ui/giris.js';
+import { hesapKur } from './ui/hesap.js';
 import { kodCoz } from './lib/evKodu.js';
 
 const $ = (id) => document.getElementById(id);
@@ -85,7 +86,7 @@ async function basla() {
   $('geri').addEventListener('click', eveDon);
   addEventListener('keydown', (e) => { if (e.key === 'Escape') eveDon(); });
 
-  panel = panelKur($('panel'), { store, eveDon });
+  panel = panelKur($('panel'), { store, eveDon, bildir, listeler: () => sonListeler });
   function paneliAc(m) { panel.ac(m); }
   function paneliKapat() { panel.kapat(); }
 
@@ -115,8 +116,10 @@ async function basla() {
     }
     const hesap = $('hesap');
     let ad = '';
+    let evKodu = '';
     const evYap = (kod, kisi) => {
       ad = kisi;
+      evKodu = kod;
       store.bagla(createFirestoreStore({ db: fb.db, ev: kod, ad, hataBildir: bildir, fs: fb.fs }));
       hesap.textContent = ad.slice(0, 1).toLocaleUpperCase('tr-TR');
       hesap.hidden = false;
@@ -130,15 +133,17 @@ async function basla() {
         evYap(kod, kisi);
       },
     });
-    hesap.addEventListener('click', async () => {
-      if (!confirm(`${ad} olarak bu evdesin.\nBu telefon evden çıkarılsın mı? Ev kodunu yeniden yazman gerekir.`)) return;
+    const pencere = hesapKur($('hesap-pencere'), { cik: evdenCik });
+    hesap.addEventListener('click', () => pencere.ac({ ad, kod: evKodu }));
+    async function evdenCik() {
+      if (!confirm(`Bu telefon evden çıkarılsın mı? Ev kodunu yeniden yazman gerekir.`)) return;
       await eveDon();
       store.bagla(null); // önceki verinin ekranda kalmaması için
       localStorage.removeItem('ev.kod');
       localStorage.removeItem('ev.ad');
       hesap.hidden = true;
       ekran.goster();
-    });
+    }
 
     const kayitliKod = kodCoz(localStorage.getItem('ev.kod'));
     const kayitliAd = localStorage.getItem('ev.ad');

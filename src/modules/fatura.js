@@ -1,12 +1,8 @@
 import { gunFarki, paraYaz, tarihYaz } from '../lib/bicim.js';
 import { BOS } from './ortak.js';
+import { ADLAR, faturaAdi, faturaKaydet } from './faturaAkisi.js';
 
 export const FATURA_ESIK = 7; // gün
-
-const ADLAR = {
-  elektrik: 'Elektrik', su: 'Su', doğalgaz: 'Doğalgaz', internet: 'İnternet',
-  telefon: 'Telefon', aidat: 'Aidat', diğer: 'Diğer',
-};
 
 function kalanMetni(g) {
   if (g < 0) return 'gecikti';
@@ -27,8 +23,9 @@ export default {
     { ad: 'odendi', etiket: 'Ödendi', tur: 'onay' },
     { ad: 'tekrar', etiket: 'Her ay tekrar eder', tur: 'onay' },
   ],
+  kaydet: ({ listeler, ...g }) => faturaKaydet({ ...g, faturalar: listeler.fatura ?? [], gelirler: listeler.gelir ?? [] }),
   satir(item, bugun = new Date()) {
-    const baslik = ADLAR[item.tur] ?? item.tur;
+    const baslik = faturaAdi(item.tur);
     if (item.odendi) return { baslik, deger: `ödendi${item.tutar ? ` · ${paraYaz(item.tutar)}` : ''}`, uyari: false };
     if (!item.sonOdeme) return { baslik, deger: '', uyari: false };
     const g = gunFarki(item.sonOdeme, bugun);
