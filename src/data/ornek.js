@@ -29,6 +29,9 @@ const ORNEK = {
     { tarih: gun(-7), tutar: 62000, yon: 'gelir', kategori: 'maaş' },
     { tarih: gun(-6), tutar: 18000, yon: 'gider', kategori: 'kira' },
     { tarih: gun(-2), tutar: 1840.75, yon: 'gider', kategori: 'market', not: 'Haftalık market' },
+    { tarih: gun(-32), tutar: 18000, yon: 'gider', kategori: 'kira' },
+    { tarih: gun(-33), tutar: 2310.5, yon: 'gider', kategori: 'market' },
+    { tarih: gun(-35), tutar: 640, yon: 'gider', kategori: 'ulaşım' },
   ],
   alis: [
     { ad: 'Süt', miktar: '2 lt', alindi: false, kaynak: 'elle' },
