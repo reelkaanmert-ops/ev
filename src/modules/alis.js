@@ -14,7 +14,7 @@ export default {
     { ad: 'kaynak', tur: 'gizli', varsayilan: 'elle' },
   ],
   satir(item) {
-    return { baslik: item.ad, deger: item.miktar || '', uyari: false };
+    return { baslik: item.ad, deger: item.miktar || '', uyari: false, alt: item.ekleyen ? `${item.ekleyen} ekledi` : '' };
   },
   ozet(items) {
     if (!items.length) return { metin: BOS, uyari: false };

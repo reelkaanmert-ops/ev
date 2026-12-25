@@ -123,6 +123,25 @@ body.odada #geri { opacity: 1; pointer-events: auto; }
 .satir.alindi .b { text-decoration: line-through; opacity: .45; }
 .satir .kutu { width: 22px; height: 22px; border-radius: 7px; border: 2px solid rgba(255, 255, 255, .35); flex: none; display: grid; place-items: center; font-size: 13px; }
 .satir.alindi .kutu { background: var(--amber); border-color: var(--amber); color: var(--amber-koyu); }
+.satir .sutun { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.satir .sutun .b { flex: none; }
+.satir small { color: var(--solgun); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.satir.seritli { border-bottom: none; padding-bottom: 6px; }
+.satir .sepet {
+  flex: none; min-width: 44px; height: 40px; margin: -9px 0; padding: 0 10px; border: none; border-radius: 12px;
+  background: rgba(255, 255, 255, .08); color: var(--krem); font: 600 13px 'Bricolage Grotesque', sans-serif; font-family: inherit; cursor: pointer;
+}
+.satir .sepet[aria-pressed="true"] { background: rgba(255, 190, 120, .18); color: var(--amber); }
+.stok-serit {
+  display: flex; align-items: center; gap: 8px; padding: 0 0 12px 32px; border-bottom: 1px solid rgba(255, 255, 255, .08);
+  font-size: 14px; color: var(--solgun);
+}
+.stok-serit .stok-metin { flex: 1; min-width: 0; }
+.stok-serit .stok-miktar { min-width: 56px; text-align: center; color: var(--krem); white-space: nowrap; }
+.stok-serit .adim { flex: none; width: 40px; height: 40px; border: none; border-radius: 12px; background: rgba(255, 255, 255, .1); color: var(--krem); font-size: 20px; line-height: 1; cursor: pointer; }
+.dugme.kucuk { padding: 0 14px; height: 40px; font-size: 14px; }
+.temizle { display: block; width: 100%; margin-top: 16px; }
+.temizle[hidden] { display: none; }
 @keyframes satir-gel { from { opacity: 0; transform: translateY(8px); } }
 .bos { text-align: center; padding: 34px 0 10px; color: var(--solgun); }
 .bos .dugme { margin-top: 14px; }

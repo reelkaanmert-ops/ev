@@ -58,4 +58,6 @@ Telefonda uygulama bir sonraki açılışta **"Yeni sürüm var · Yenile"** uya
 | `src/lib/` | Para ve tarih biçimleri |
 | `docs/superpowers/` | Tasarım belgesi ve planlar |
 
+**Stok ↔ Alınacaklar bağı** `src/modules/stok.js` dosyasında: stok satırındaki 🛒 ürünü listeye yazar, alınan maddenin altındaki şerit stoğa geri ekler.
+
 **Yeni bir alan eklemek** (örneğin ilaca "kimin için" bilgisi): İlgili bölümün `src/modules/<bölüm>.js` dosyasındaki `alanlar` listesine bir satır eklemen yeterli. Form ve liste kendiliğinden güncellenir.

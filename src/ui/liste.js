@@ -1,4 +1,5 @@
 // Bir bölümün kayıt listesi.
+import { miktarYaz } from '../modules/ortak.js';
 
 const SIRALAMA = {
   ecza: (a, b) => (a.skt || '9999').localeCompare(b.skt || '9999'),
@@ -14,8 +15,46 @@ function eslesir(modul, item, arama) {
   return `${s.baslik} ${s.deger}`.toLocaleLowerCase('tr').includes(arama.toLocaleLowerCase('tr'));
 }
 
+function dugme(sinif, metin, etiket, tiklaninca) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = sinif;
+  b.textContent = metin;
+  if (etiket) b.setAttribute('aria-label', etiket);
+  b.addEventListener('click', (e) => { e.stopPropagation(); tiklaninca(); }); // satırın kendi dokunuşu çalışmasın
+  return b;
+}
+
+/** Alınan maddenin altındaki "Stoğa ekle" şeridi. */
+function stokSeridi(item, o, eylemler) {
+  const li = document.createElement('li');
+  li.className = 'stok-serit';
+  const metin = document.createElement('span');
+  metin.className = 'stok-metin';
+  if (o.bitti) {
+    metin.textContent = '✓ Stoğa eklendi';
+    li.append(metin);
+    return li;
+  }
+  metin.textContent = 'Stoğa ekle';
+  const m = document.createElement('span');
+  m.className = 'stok-miktar';
+  m.textContent = miktarYaz(o.miktar, o.birim);
+  li.append(
+    metin,
+    dugme('adim', '−', `${item.ad}: azalt`, () => eylemler.stokMiktar(item, Math.max(o.adim, o.miktar - o.adim))),
+    m,
+    dugme('adim', '+', `${item.ad}: artır`, () => eylemler.stokMiktar(item, o.miktar + o.adim)),
+    dugme('dugme kucuk', 'Ekle', `${item.ad}: stoğa ekle`, () => eylemler.stogaEkle(item, o.miktar)),
+  );
+  return li;
+}
+
 /**
- * @param {{ duzenle(item), alindiDegistir?(item), ekle(), arama?: string }} eylemler
+ * @param {{ duzenle(item), alindiDegistir?(item), ekle(), arama?: string,
+ *   listede?(item): boolean, listeyeEkle?(item),
+ *   stokOnerisi?(item), stokMiktar?(item, miktar), stogaEkle?(item, miktar) }} eylemler
+ *   listeyeEkle verilirse satırda 🛒 düğmesi, stokOnerisi verilirse alınanların altında stok şeridi çıkar.
  */
 export function listeCiz(modul, items, eylemler) {
   const kap = document.createElement('div');
@@ -62,7 +101,22 @@ export function listeCiz(modul, items, eylemler) {
     const d = document.createElement('span');
     d.className = `d${s.uyari ? ' uyari' : ''}`;
     d.textContent = s.deger;
-    li.append(b, d);
+    if (s.alt) {
+      const kim = document.createElement('small');
+      kim.textContent = s.alt;
+      const sutun = document.createElement('span');
+      sutun.className = 'sutun';
+      sutun.append(b, kim);
+      li.append(sutun, d);
+    } else {
+      li.append(b, d);
+    }
+    if (eylemler.listeyeEkle) {
+      const var_ = eylemler.listede(item);
+      const sepet = dugme('sepet', var_ ? '✓ Listede' : '🛒', `${item.ad}: alınacaklara ekle`, () => eylemler.listeyeEkle(item));
+      sepet.setAttribute('aria-pressed', String(var_));
+      li.append(sepet);
+    }
     if (modul.isaretlenir) {
       // Markette kolay olsun: satırın tamamı işaretler, düzenleme ayrı düğmede.
       const duz = document.createElement('button');
@@ -77,6 +131,11 @@ export function listeCiz(modul, items, eylemler) {
       li.addEventListener('click', () => eylemler.duzenle(item));
     }
     ul.append(li);
+    const oneri = eylemler.stokOnerisi?.(item);
+    if (oneri) {
+      li.classList.add('seritli');
+      ul.append(stokSeridi(item, oneri, eylemler));
+    }
   });
   kap.append(ul);
   return kap;
