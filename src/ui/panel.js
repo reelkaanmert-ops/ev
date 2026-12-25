@@ -1,6 +1,5 @@
 // Odaya yaklaşınca alttan açılan buzlu panel: yarım → tam, aşağı kaydırınca bir kademe iner.
 import { listeCiz } from './liste.js';
-import { STOK_BOLUMLERI, listedekiMadde, maddeYap, stokOnerisi, stokIslemi } from '../modules/stok.js';
 import { formCiz, formOku, hatalariGoster } from './form.js';
 
 /**
@@ -25,8 +24,6 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
   let birak = null;
   let arama = '';
   let formAcik = false;
-  let yan = {}; // bağlı bölümlerin son listeleri: stokta alis, alis'te stok bölümleri
-  let stokMiktarlari = new Map(); // madde id → şeritte seçilen miktar
   let sonItems = []; // subscribe'tan gelen son liste; UI store.list okumaz (Aşama 2: Firebase)
 
   function durumYap(d) { el.dataset.durum = d; }
@@ -51,8 +48,7 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
       arama,
       ekle: () => formGoster(),
       duzenle: (item) => formGoster(item),
-      alindiDegistir,
-      ...bagEylemleri(),
+      alindiDegistir: (item) => guvenli(() => store.update(modul.id, item.id, { [modul.isaretlenir]: !item[modul.isaretlenir] })),
     }));
     const alinan = modul.id === 'alis' && !arama ? items.filter((it) => it.alindi).length : 0;
     temizle.textContent = `Alınanları temizle (${alinan})`;
@@ -61,50 +57,9 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
     if (govde.firstChild !== arac) govde.replaceChildren(arac, listeKap, temizle);
   }
 
-  function alindiDegistir(item) {
-    const patch = { [modul.isaretlenir]: !item[modul.isaretlenir] };
-    if (item.stokta) patch.stokta = false; // işareti kaldırılan madde yeniden alınınca öneri yine çıksın
-    return guvenli(() => store.update(modul.id, item.id, patch));
-  }
-
-  /** Stok ↔ Alınacaklar bağının liste eylemleri; diğer bölümlerde boş. */
-  function bagEylemleri() {
-    const bolum = modul.id;
-    if (STOK_BOLUMLERI.includes(bolum)) {
-      return {
-        listede: (urun) => !!listedekiMadde(bolum, urun, yan.alis ?? []),
-        listeyeEkle(urun) {
-          const madde = listedekiMadde(bolum, urun, yan.alis ?? []);
-          if (!madde) return guvenli(() => store.add('alis', maddeYap(bolum, urun)));
-          // İkinci dokunuş geri alır; elle yazılmış maddeye dokunmaz.
-          if (madde.stokId === urun.id) return guvenli(() => store.remove('alis', madde.id));
-        },
-      };
-    }
-    if (bolum !== 'alis') return {};
-    return {
-      stokOnerisi(madde) {
-        const o = stokOnerisi(madde, yan);
-        return o && { ...o, miktar: stokMiktarlari.get(madde.id) ?? o.miktar };
-      },
-      stokMiktar(madde, miktar) { stokMiktarlari.set(madde.id, miktar); ciz(); },
-      stogaEkle: (madde, miktar) => guvenli(async () => {
-        const is = stokIslemi(madde, yan, miktar);
-        if (!is) return;
-        await store.toplu([
-          { tur: is.id ? 'guncelle' : 'ekle', col: is.bolum, id: is.id ?? store.yeniKimlik(is.bolum), veri: is.veri },
-          { tur: 'guncelle', col: 'alis', id: madde.id, veri: { stokta: true } },
-        ]);
-        stokMiktarlari.delete(madde.id);
-      }),
-    };
-  }
-
   function alinanlariTemizle() {
     const alinanlar = sonItems.filter((it) => it.alindi);
-    const bekleyen = alinanlar.filter((it) => { const o = stokOnerisi(it, yan); return o && !o.bitti; }).length;
-    const not = bekleyen ? `\n${bekleyen} tanesi henüz stoğa eklenmedi.` : '';
-    if (!confirm(`Alınan ${alinanlar.length} madde listeden silinsin mi?${not}`)) return;
+    if (!confirm(`Alınan ${alinanlar.length} madde listeden silinsin mi?`)) return;
     return guvenli(() => store.toplu(alinanlar.map((it) => ({ tur: 'sil', col: 'alis', id: it.id }))));
   }
 
@@ -212,13 +167,7 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
       h2.innerHTML = '';
       h2.append(Object.assign(document.createElement('span'), { textContent: m.ik }), m.ad);
       alt.textContent = m.yer;
-      yan = {};
-      stokMiktarlari = new Map();
-      let hazir = false; // yan listeler bölümün kendi listesinden önce gelirse boş liste çizilmesin
-      const yanlar = m.id === 'alis' ? STOK_BOLUMLERI : STOK_BOLUMLERI.includes(m.id) ? ['alis'] : [];
-      const birakanlar = yanlar.map((col) => store.subscribe(col, (items) => { yan[col] = items; if (hazir) ciz(); }));
-      birakanlar.push(store.subscribe(m.id, (items) => { hazir = true; listeGoster(items); }));
-      birak = () => birakanlar.forEach((b) => b());
+      birak = store.subscribe(m.id, (items) => listeGoster(items));
       durumYap('yarim');
     },
     kapat() {
