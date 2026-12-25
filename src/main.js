@@ -13,6 +13,8 @@ import { firebaseKullanilsinMi, firebaseBaslat } from './data/firebase.js';
 import { createFirestoreStore } from './data/firestoreStore.js';
 import { firebaseConfig } from './data/firebaseAyar.js';
 import { kodEkraniKur, baglantiHataMetni, bildir } from './ui/giris.js';
+import { bildirimServisi } from './data/bildirim.js';
+import { bildirimSatiriKur } from './ui/bildirimSatiri.js';
 import { hesapKur } from './ui/hesap.js';
 import { kodCoz } from './lib/evKodu.js';
 
@@ -55,7 +57,7 @@ async function basla() {
   (function geceYarisiKur() {
     setTimeout(() => { tazele(); geceYarisiKur(); }, geceYarisinaMs() + 1000);
   })();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) tazele(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tazele(); haber.yenile(); } });
 
   const nesneModul = new Map(moduller.map((m) => [nesneler[m.nesne], m.id]));
   sahne.nesneTiklaninca([...nesneModul.keys()], (mesh) => odayaGit(nesneModul.get(mesh)));
@@ -86,7 +88,8 @@ async function basla() {
   $('geri').addEventListener('click', eveDon);
   addEventListener('keydown', (e) => { if (e.key === 'Escape') eveDon(); });
 
-  panel = panelKur($('panel'), { store, eveDon, bildir, listeler: () => sonListeler });
+  const haber = bildirimSatiriKur();
+  panel = panelKur($('panel'), { store, eveDon, bildir, listeler: () => sonListeler, ekler: { fatura: haber.el } });
   function paneliAc(m) { panel.ac(m); }
   function paneliKapat() { panel.kapat(); }
 
@@ -116,11 +119,15 @@ async function basla() {
     }
     const hesap = $('hesap');
     let ad = '';
+    let bildirimler = null;
     let evKodu = '';
     const evYap = (kod, kisi) => {
       ad = kisi;
       evKodu = kod;
       store.bagla(createFirestoreStore({ db: fb.db, ev: kod, ad, hataBildir: bildir, fs: fb.fs }));
+      bildirimler = bildirimServisi({ db: fb.db, fs: fb.fs, ev: kod, ad });
+      haber.bagla(bildirimler);
+      bildirimler.tazele().catch((err) => console.error(err));
       hesap.textContent = ad.slice(0, 1).toLocaleUpperCase('tr-TR');
       hesap.hidden = false;
       ekran.gizle();
@@ -138,6 +145,8 @@ async function basla() {
     async function evdenCik() {
       if (!confirm(`Bu telefon evden çıkarılsın mı? Ev kodunu yeniden yazman gerekir.`)) return;
       await eveDon();
+      bildirimler?.kapat().catch((err) => console.error(err)); // bu telefona artık haber gitmesin
+      haber.bagla(null);
       store.bagla(null); // önceki verinin ekranda kalmaması için
       localStorage.removeItem('ev.kod');
       localStorage.removeItem('ev.ad');

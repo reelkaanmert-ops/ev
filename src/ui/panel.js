@@ -4,10 +4,11 @@ import { formCiz, formOku, hatalariGoster } from './form.js';
 
 /**
  * @param {HTMLElement} el
- * @param {{ store, eveDon: () => void, bildir?: (metin: string, bilgi?: boolean) => void, listeler?: () => object }} secenekler
+ * @param {{ store, eveDon: () => void, bildir?: (metin: string, bilgi?: boolean) => void, listeler?: () => object, ekler?: Record<string, HTMLElement> }} secenekler
  *   listeler: bütün bölümlerin son listeleri (bölümler arası kayıtlar için)
+ *   ekler: bölüm kimliği → listenin altında duran ek satır
  */
-export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () => ({}) }) {
+export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () => ({}), ekler = {} }) {
   el.innerHTML = `
     <div class="tutamak"><span></span></div>
     <div class="ust">
@@ -49,7 +50,7 @@ export function panelKur(el, { store, eveDon, bildir = () => {}, listeler = () =
       alindiDegistir: (item) => guvenli(() => store.update(modul.id, item.id, { [modul.isaretlenir]: !item[modul.isaretlenir] })),
     }));
     arac.hidden = !items.length;
-    if (govde.firstChild !== arac) govde.replaceChildren(arac, listeKap);
+    if (govde.firstChild !== arac) govde.replaceChildren(...[arac, listeKap, ekler[modul.id]].filter(Boolean));
   }
 
   function ciz() { listeGoster(sonItems); }
